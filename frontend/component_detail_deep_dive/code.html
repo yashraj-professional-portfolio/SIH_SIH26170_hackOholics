@@ -1,0 +1,607 @@
+<!DOCTYPE html>
+<html class="dark" lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>BurnGuardAI - Component Deep-Dive & XAI Analysis</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&amp;family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+tailwind.config = {
+  darkMode: "class",
+  theme: {
+    extend: {
+      colors: {
+        "primary": "#adc6ff",
+        "outline": "#8c909f",
+        "surface-container-highest": "#32353c",
+        "secondary-fixed": "#6ffbbe",
+        "on-error": "#690005",
+        "tertiary-fixed": "#ffddb8",
+        "primary-fixed": "#d8e2ff",
+        "secondary-fixed-dim": "#4edea3",
+        "error": "#ffb4ab",
+        "on-secondary": "#003824",
+        "surface-container": "#1d2026",
+        "surface-dim": "#10131a",
+        "on-surface-variant": "#c2c6d6",
+        "tertiary": "#ffb95f",
+        "surface-container-lowest": "#0b0e14",
+        "on-surface": "#e1e2eb",
+        "primary-container": "#4d8eff",
+        "surface": "#10131a",
+        "surface-container-high": "#272a31",
+        "outline-variant": "#424754",
+        "error-container": "#93000a",
+        "secondary-container": "#00a572",
+        "secondary": "#4edea3",
+        "background": "#0b0e14"
+      },
+      borderRadius: { "DEFAULT": "0.25rem", "lg": "0.5rem", "xl": "0.75rem" },
+      spacing: { "sidebar-width": "260px", "margin-page": "32px", "card-padding": "20px", "gutter": "24px" },
+      fontFamily: {
+        "headline-md": ["Geist", "sans-serif"],
+        "headline-sm": ["Geist", "sans-serif"],
+        "body-lg": ["Inter", "sans-serif"],
+        "body-md": ["Inter", "sans-serif"],
+        "data-lg": ["JetBrains Mono", "monospace"],
+        "data-md": ["JetBrains Mono", "monospace"],
+        "data-sm": ["JetBrains Mono", "monospace"]
+      }
+    }
+  }
+}
+</script>
+<style>
+  .glow-status-green { box-shadow: 0 0 12px rgba(78, 222, 163, 0.25); }
+  .glow-status-amber { box-shadow: 0 0 12px rgba(255, 185, 95, 0.25); }
+  .glow-status-red { box-shadow: 0 0 12px rgba(255, 180, 171, 0.25); }
+</style>
+<script src="../js/ai_engine.js"></script>
+</head>
+<body class="bg-surface-container-lowest text-on-surface h-screen flex overflow-hidden">
+
+<!-- SideNavBar -->
+<aside class="hidden md:flex flex-col h-full py-margin-page bg-surface-container border-r border-outline-variant docked w-sidebar-width left-0 top-0 z-50 shrink-0">
+  <div class="px-6 mb-8 flex items-center gap-3">
+    <div class="w-9 h-9 rounded-lg bg-primary/20 flex items-center justify-center border border-primary/40">
+      <span class="material-symbols-outlined text-primary text-xl" style="font-variation-settings: 'FILL' 1;">shield</span>
+    </div>
+    <a href="../index.html" class="block">
+      <h1 class="font-headline-md text-lg font-bold text-primary tracking-tight">BurnGuardAI</h1>
+      <p class="font-data-sm text-xs text-on-surface-variant">Aerospace Screening</p>
+    </a>
+  </div>
+
+  <div class="flex-1 flex flex-col gap-1.5 px-4">
+    <a class="flex items-center gap-3 px-3 py-2.5 rounded text-on-surface-variant font-medium hover:bg-surface-container-highest hover:text-on-surface transition-colors border-l-2 border-transparent" href="../overview_dashboard/code.html">
+      <span class="material-symbols-outlined text-lg">dashboard</span>
+      <span class="text-xs uppercase font-bold tracking-wider">Overview</span>
+    </a>
+    <a class="flex items-center gap-3 px-3 py-2.5 rounded text-on-surface-variant font-medium hover:bg-surface-container-highest hover:text-on-surface transition-colors border-l-2 border-transparent" href="../component_registry/code.html">
+      <span class="material-symbols-outlined text-lg">table_chart</span>
+      <span class="text-xs uppercase font-bold tracking-wider">Inventory</span>
+    </a>
+    <a class="flex items-center gap-3 px-3 py-2.5 rounded text-secondary-fixed-dim font-bold border-l-2 border-secondary-fixed-dim bg-surface-container-high" href="code.html">
+      <span class="material-symbols-outlined text-lg">analytics</span>
+      <span class="text-xs uppercase font-bold tracking-wider">Details & What-If</span>
+    </a>
+    <a class="flex items-center gap-3 px-3 py-2.5 rounded text-on-surface-variant font-medium hover:bg-surface-container-highest hover:text-on-surface transition-colors border-l-2 border-transparent" href="../evaluation_metrics/code.html">
+      <span class="material-symbols-outlined text-lg">query_stats</span>
+      <span class="text-xs uppercase font-bold tracking-wider">Performance</span>
+    </a>
+  </div>
+
+  <div class="px-4 mt-auto">
+    <div class="px-3 py-2 rounded bg-secondary-fixed-dim/10 border border-secondary-fixed-dim/30 flex items-center gap-2">
+      <div class="w-2.5 h-2.5 rounded-full bg-secondary-fixed-dim animate-pulse"></div>
+      <span class="font-data-sm text-xs text-secondary-fixed-dim">Chamber: 125°C Nominal</span>
+    </div>
+  </div>
+</aside>
+
+<!-- Main Detail Space -->
+<main class="flex-1 flex flex-col h-screen overflow-hidden bg-background">
+  <!-- Top Bar & Component Switcher -->
+  <header class="bg-surface/80 backdrop-blur-xl border-b border-outline-variant p-4 md:px-6 flex justify-between items-center shrink-0">
+    <div class="flex items-center gap-4">
+      <div>
+        <div class="flex items-center gap-2">
+          <h2 id="hdr-comp-id" class="font-headline-sm text-xl font-bold text-primary font-mono">CMP-00002</h2>
+          <span id="hdr-badge" class="px-2 py-0.5 rounded text-[10px] font-bold uppercase border bg-error/10 text-error border-error/30">REJECT</span>
+        </div>
+        <p class="text-xs font-mono text-on-surface-variant">Parameter: <strong id="hdr-param" class="text-on-surface">Leakage Current (µA)</strong> | Lot: <strong id="hdr-lot" class="text-on-surface">LOT-2026-01</strong> | Stress: 125°C</p>
+      </div>
+    </div>
+
+    <!-- Quick Component Selector Dropdown -->
+    <div class="flex items-center gap-3">
+      <label class="text-xs font-mono text-outline hidden sm:block">Select Component:</label>
+      <select id="comp-picker" onchange="switchComponent(this.value)" class="bg-surface-container text-on-surface border border-outline-variant rounded py-1.5 px-3 text-xs font-mono focus:border-primary focus:outline-none">
+        <!-- Dynamically populated -->
+      </select>
+    </div>
+  </header>
+
+  <!-- Scrollable Analytics Canvas -->
+  <div class="flex-1 overflow-y-auto p-6 space-y-6">
+    <!-- Top Row: Telemetry Chart & What-If Simulator -->
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+      <!-- 0h-168h Telemetry Chart -->
+      <div class="lg:col-span-2 bg-surface border border-outline-variant rounded p-5 flex flex-col h-[400px]">
+        <div class="flex justify-between items-center mb-3">
+          <div>
+            <h3 class="text-xs font-bold text-on-surface uppercase tracking-wider">Burn-In 0h → 168h Telemetry & Drift Forecast</h3>
+            <p class="text-[11px] text-on-surface-variant font-mono">Observed readings (0h, 24h) + Module B ML forecast with 95% confidence cone</p>
+          </div>
+          <div class="flex items-center gap-3 text-[11px] font-mono">
+            <span class="flex items-center gap-1 text-primary"><span class="w-2 h-0.5 bg-primary"></span> Observed</span>
+            <span class="flex items-center gap-1 text-secondary-fixed-dim"><span class="w-2 h-0.5 bg-secondary border-t border-dashed"></span> Forecast</span>
+            <span class="flex items-center gap-1 text-error"><span class="w-2 h-0.5 bg-error border-t border-dashed"></span> Spec Max (50 µA)</span>
+          </div>
+        </div>
+
+        <!-- Canvas Chart Container -->
+        <div class="flex-1 relative bg-surface-container-lowest rounded border border-outline-variant/50 p-2 overflow-hidden flex items-center justify-center">
+          <canvas id="telemetryCanvas" width="700" height="280" class="w-full h-full"></canvas>
+        </div>
+
+        <div class="mt-3 flex justify-between text-xs font-mono text-outline">
+          <span>0h (Baseline)</span>
+          <span>24h (Screening Milestone)</span>
+          <span>96h (Intermediate)</span>
+          <span>168h (Final Qualification)</span>
+        </div>
+      </div>
+
+      <!-- "What-If" Real-Time Parameter Simulator -->
+      <div class="bg-surface border border-outline-variant rounded p-5 flex flex-col justify-between">
+        <div>
+          <div class="flex items-center gap-2 mb-2">
+            <span class="material-symbols-outlined text-primary text-base">tune</span>
+            <h3 class="text-xs font-bold text-on-surface uppercase tracking-wider">"What-If" AI Simulator</h3>
+          </div>
+          <p class="text-[11px] text-on-surface-variant font-mono mb-4">
+            Adjust 0h & 24h inputs to see Module A, Module B, and XAI decisions update live.
+          </p>
+
+          <!-- Slider 1: 0h Measurement -->
+          <div class="space-y-1 mb-4">
+            <div class="flex justify-between text-xs font-mono">
+              <span class="text-outline">0h Baseline (µA):</span>
+              <strong id="sim-lbl-0h" class="text-primary font-bold">10.20</strong>
+            </div>
+            <input id="sim-slider-0h" oninput="handleSimSlider()" type="range" min="5.0" max="35.0" step="0.1" value="10.2" class="w-full accent-primary bg-surface-container h-1.5 rounded cursor-pointer"/>
+          </div>
+
+          <!-- Slider 2: 24h Measurement -->
+          <div class="space-y-1 mb-4">
+            <div class="flex justify-between text-xs font-mono">
+              <span class="text-outline">24h Milestone (µA):</span>
+              <strong id="sim-lbl-24h" class="text-secondary-fixed-dim font-bold">16.50</strong>
+            </div>
+            <input id="sim-slider-24h" oninput="handleSimSlider()" type="range" min="5.0" max="35.0" step="0.1" value="16.5" class="w-full accent-secondary bg-surface-container h-1.5 rounded cursor-pointer"/>
+          </div>
+
+          <!-- Live Derived Metrics -->
+          <div class="bg-surface-container-low p-3 rounded border border-outline-variant/30 font-mono text-xs space-y-1.5">
+            <div class="flex justify-between">
+              <span class="text-outline">Early Drift Slope:</span>
+              <span id="sim-val-slope" class="text-on-surface font-bold">0.262 µA/h</span>
+            </div>
+            <div class="flex justify-between">
+              <span class="text-outline">Lot Median Multiplier:</span>
+              <span id="sim-val-ratio" class="text-tertiary font-bold">3.8x Lot</span>
+            </div>
+            <div class="flex justify-between">
+              <span class="text-outline">Predicted 168h:</span>
+              <span id="sim-val-pred" class="text-error font-bold">54.20 µA</span>
+            </div>
+          </div>
+        </div>
+
+        <button onclick="resetSimulator()" class="mt-4 w-full bg-surface-container-high hover:bg-surface-container-highest border border-outline-variant text-on-surface py-2 rounded text-xs font-mono flex items-center justify-center gap-1 transition-colors">
+          <span class="material-symbols-outlined text-sm">restart_alt</span>
+          Reset to Component Defaults
+        </button>
+      </div>
+    </div>
+
+    <!-- Middle Row: Module A vs Module B Diagnostics -->
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+      <!-- Module A Card -->
+      <div class="bg-surface border border-outline-variant rounded p-5">
+        <div class="flex justify-between items-start mb-3">
+          <div class="flex items-center gap-2">
+            <div class="w-8 h-8 rounded bg-primary/10 flex items-center justify-center text-primary font-bold font-mono">A</div>
+            <div>
+              <h3 class="text-xs font-bold text-on-surface uppercase tracking-wider">Module A: Dynamic Outlier Detection</h3>
+              <p class="text-[11px] text-outline font-mono">Unsupervised Isolation & Lot Robust Statistics</p>
+            </div>
+          </div>
+          <span id="mod-a-status" class="px-2 py-0.5 rounded text-[10px] font-bold uppercase bg-error/10 text-error border border-error/30">ANOMALY</span>
+        </div>
+
+        <div class="grid grid-cols-3 gap-3 my-4">
+          <div class="bg-surface-container-low p-3 rounded border border-outline-variant/30">
+            <div class="text-[10px] text-outline uppercase font-mono">Anomaly Score</div>
+            <div id="mod-a-score" class="text-xl font-bold font-mono text-error">0.82</div>
+          </div>
+          <div class="bg-surface-container-low p-3 rounded border border-outline-variant/30">
+            <div class="text-[10px] text-outline uppercase font-mono">Lot Median Slope</div>
+            <div id="mod-a-lot-slope" class="text-xl font-bold font-mono text-on-surface">0.015</div>
+          </div>
+          <div class="bg-surface-container-low p-3 rounded border border-outline-variant/30">
+            <div class="text-[10px] text-outline uppercase font-mono">Drift Multiplier</div>
+            <div id="mod-a-ratio" class="text-xl font-bold font-mono text-tertiary">4.1x</div>
+          </div>
+        </div>
+
+        <div class="text-xs font-mono text-on-surface-variant space-y-1">
+          <div class="font-bold text-on-surface">Contributing Risk Factors:</div>
+          <ul id="mod-a-factors" class="list-disc pl-4 space-y-0.5 text-[11px]">
+            <!-- Factors populated -->
+          </ul>
+        </div>
+      </div>
+
+      <!-- Module B Card -->
+      <div class="bg-surface border border-outline-variant rounded p-5">
+        <div class="flex justify-between items-start mb-3">
+          <div class="flex items-center gap-2">
+            <div class="w-8 h-8 rounded bg-secondary/10 flex items-center justify-center text-secondary font-bold font-mono">B</div>
+            <div>
+              <h3 class="text-xs font-bold text-on-surface uppercase tracking-wider">Module B: 168h Drift Predictor</h3>
+              <p class="text-[11px] text-outline font-mono">Nonlinear Ensemble & Safety Slope Compliance</p>
+            </div>
+          </div>
+          <span id="mod-b-risk" class="px-2 py-0.5 rounded text-[10px] font-bold uppercase bg-error/10 text-error border border-error/30">CRITICAL</span>
+        </div>
+
+        <div class="grid grid-cols-3 gap-3 my-4">
+          <div class="bg-surface-container-low p-3 rounded border border-outline-variant/30">
+            <div class="text-[10px] text-outline uppercase font-mono">Predicted 168h</div>
+            <div id="mod-b-pred168" class="text-xl font-bold font-mono text-error">55.6 µA</div>
+          </div>
+          <div class="bg-surface-container-low p-3 rounded border border-outline-variant/30">
+            <div class="text-[10px] text-outline uppercase font-mono">Safety Limit</div>
+            <div class="text-xl font-bold font-mono text-on-surface">50.0 µA</div>
+          </div>
+          <div class="bg-surface-container-low p-3 rounded border border-outline-variant/30">
+            <div class="text-[10px] text-outline uppercase font-mono">95% Conf Cone</div>
+            <div id="mod-b-cone" class="text-xs font-bold font-mono text-secondary mt-1">± 3.8 µA</div>
+          </div>
+        </div>
+
+        <div class="text-xs font-mono text-on-surface-variant space-y-1">
+          <div class="flex justify-between">
+            <span>Linear Baseline Forecast:</span>
+            <strong id="mod-b-lr" class="text-on-surface">52.4 µA</strong>
+          </div>
+          <div class="flex justify-between">
+            <span>Nonlinear Ensemble Forecast:</span>
+            <strong id="mod-b-nl" class="text-on-surface">57.0 µA</strong>
+          </div>
+          <div class="flex justify-between">
+            <span>Safety Slope Compliance:</span>
+            <strong id="mod-b-slope-status" class="text-error">EXCEEDED (0.26 > 0.15 µA/h)</strong>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Bottom Row: Official Explainable AI (XAI) QA Card -->
+    <section class="bg-surface border border-outline-variant rounded p-6 bg-gradient-to-r from-surface via-surface-container-low to-surface">
+      <div class="flex items-center justify-between border-b border-outline-variant/40 pb-4 mb-4">
+        <div class="flex items-center gap-3">
+          <span class="material-symbols-outlined text-primary text-2xl">verified_user</span>
+          <div>
+            <h3 class="font-headline-sm text-sm font-bold text-on-surface uppercase tracking-wider">Explainable AI (XAI) QA Inspector Card</h3>
+            <p class="text-xs font-mono text-outline">Deterministic Rationale Generated for Flight Qualification Review</p>
+          </div>
+        </div>
+        <div class="text-right">
+          <span id="xai-action-code" class="text-[10px] font-mono font-bold px-2.5 py-1 rounded bg-surface border border-outline-variant text-primary">ACT-01-REJECT-EARLY</span>
+        </div>
+      </div>
+
+      <div class="space-y-3 font-mono text-xs">
+        <div class="p-3.5 rounded bg-surface-container-lowest border border-outline-variant/50 text-on-surface leading-relaxed" id="xai-rationale-box">
+          <!-- Populated dynamically -->
+        </div>
+
+        <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 pt-2 text-[11px] text-on-surface-variant">
+          <div>Action Protocol: <strong id="xai-action-text" class="text-primary font-bold">Early Screen Out (Reject at 24h milestone)</strong></div>
+          <div>Screening Milestone: <strong class="text-secondary font-bold">24 Hours (144h Cycle Reduction)</strong></div>
+        </div>
+      </div>
+    </section>
+  </div>
+</main>
+
+<script>
+  let currentComp = null;
+  let default0h = 10.2;
+  let default24h = 16.5;
+  let currentLot = "LOT-2026-01";
+  let currentParam = "Leakage Current";
+
+  async function initDetails() {
+    await BurnGuardAI.init();
+    
+    // Populate dropdown
+    const picker = document.getElementById("comp-picker");
+    picker.innerHTML = "";
+
+    const samples = BurnGuardAI.sampleComponents || [];
+    if (samples.length > 0) {
+      samples.forEach(s => {
+        const opt = document.createElement("option");
+        opt.value = s.component_id;
+        opt.text = `${s.component_id} [${s.disposition}] - ${s.val_0h}→${s.val_24h}µA`;
+        picker.appendChild(opt);
+      });
+    } else {
+      // Fallback options
+      picker.innerHTML = `
+        <option value="CMP-00002">CMP-00002 [REJECT] - Latent Drifter</option>
+        <option value="CMP-00001">CMP-00001 [PASS] - Nominal Part</option>
+        <option value="CMP-00005">CMP-00005 [REVIEW] - Boundary Part</option>
+      `;
+    }
+
+    // Check URL params
+    const params = new URLSearchParams(window.location.search);
+    const idFromUrl = params.get("id") || (samples.length > 0 ? samples[0].component_id : "CMP-00002");
+    
+    picker.value = idFromUrl;
+    switchComponent(idFromUrl);
+  }
+
+  function switchComponent(compId) {
+    const samples = BurnGuardAI.sampleComponents || [];
+    currentComp = samples.find(s => s.component_id === compId);
+
+    if (currentComp) {
+      default0h = parseFloat(currentComp.val_0h) || 10.2;
+      default24h = parseFloat(currentComp.val_24h) || 16.5;
+      currentLot = currentComp.lot_id || "LOT-2026-01";
+      currentParam = currentComp.parameter || "Leakage Current";
+    } else {
+      default0h = 10.2;
+      default24h = 16.5;
+      currentLot = "LOT-2026-01";
+      currentParam = "Leakage Current";
+    }
+
+    document.getElementById("hdr-comp-id").innerText = compId;
+    document.getElementById("hdr-lot").innerText = currentLot;
+    document.getElementById("hdr-param").innerText = `${currentParam} (µA)`;
+
+    resetSimulator();
+  }
+
+  function resetSimulator() {
+    document.getElementById("sim-slider-0h").value = default0h;
+    document.getElementById("sim-slider-24h").value = default24h;
+    handleSimSlider();
+  }
+
+  function handleSimSlider() {
+    const v0 = parseFloat(document.getElementById("sim-slider-0h").value);
+    const v24 = parseFloat(document.getElementById("sim-slider-24h").value);
+
+    document.getElementById("sim-lbl-0h").innerText = v0.toFixed(2);
+    document.getElementById("sim-lbl-24h").innerText = v24.toFixed(2);
+
+    const compId = document.getElementById("hdr-comp-id").innerText;
+    const evalCard = BurnGuardAI.evaluateComponent(compId, currentLot, currentParam, v0, v24, 50.0, 0.15, "µA");
+
+    updateUI(evalCard, v0, v24);
+    drawChart(v0, v24, evalCard.moduleB.predicted168h, evalCard.moduleB.predictedInterval95);
+  }
+
+  function updateUI(evalCard, v0, v24) {
+    const resA = evalCard.moduleA;
+    const resB = evalCard.moduleB;
+    const dec = evalCard.decision;
+
+    // Header badge
+    const badge = document.getElementById("hdr-badge");
+    badge.innerText = dec.disposition;
+    if (dec.disposition === "REJECT") {
+      badge.className = "px-2 py-0.5 rounded text-[10px] font-bold uppercase border bg-error/10 text-error border-error/30";
+    } else if (dec.disposition === "REVIEW") {
+      badge.className = "px-2 py-0.5 rounded text-[10px] font-bold uppercase border bg-tertiary/10 text-tertiary border-tertiary/30";
+    } else {
+      badge.className = "px-2 py-0.5 rounded text-[10px] font-bold uppercase border bg-secondary/10 text-secondary border-secondary/30";
+    }
+
+    // Simulator readout
+    document.getElementById("sim-val-slope").innerText = `${resA.earlySlope.toFixed(3)} µA/h`;
+    document.getElementById("sim-val-ratio").innerText = `${resA.slopeRatio.toFixed(1)}x Lot Median`;
+    document.getElementById("sim-val-pred").innerText = `${resB.predicted168h.toFixed(2)} µA`;
+
+    // Module A
+    const aStat = document.getElementById("mod-a-status");
+    aStat.innerText = resA.status;
+    aStat.className = resA.status === "ANOMALY" ? "px-2 py-0.5 rounded text-[10px] font-bold uppercase bg-error/10 text-error border border-error/30" : resA.status === "SUSPICIOUS" ? "px-2 py-0.5 rounded text-[10px] font-bold uppercase bg-tertiary/10 text-tertiary border border-tertiary/30" : "px-2 py-0.5 rounded text-[10px] font-bold uppercase bg-secondary/10 text-secondary border border-secondary/30";
+    
+    document.getElementById("mod-a-score").innerText = resA.anomalyScore.toFixed(2);
+    document.getElementById("mod-a-lot-slope").innerText = resA.lotMedianSlope.toFixed(4);
+    document.getElementById("mod-a-ratio").innerText = `${resA.slopeRatio.toFixed(1)}x`;
+
+    const factList = document.getElementById("mod-a-factors");
+    factList.innerHTML = "";
+    resA.contributingFactors.forEach(f => {
+      const li = document.createElement("li");
+      li.innerText = f;
+      factList.appendChild(li);
+    });
+
+    // Module B
+    const bRisk = document.getElementById("mod-b-risk");
+    bRisk.innerText = resB.driftRisk;
+    bRisk.className = resB.driftRisk === "CRITICAL" ? "px-2 py-0.5 rounded text-[10px] font-bold uppercase bg-error/10 text-error border border-error/30" : resB.driftRisk === "WARNING" ? "px-2 py-0.5 rounded text-[10px] font-bold uppercase bg-tertiary/10 text-tertiary border border-tertiary/30" : "px-2 py-0.5 rounded text-[10px] font-bold uppercase bg-secondary/10 text-secondary border border-secondary/30";
+
+    document.getElementById("mod-b-pred168").innerText = `${resB.predicted168h.toFixed(1)} µA`;
+    document.getElementById("mod-b-lr").innerText = `${resB.modelComparison.linearRegression.toFixed(1)} µA`;
+    document.getElementById("mod-b-nl").innerText = `${resB.modelComparison.nonlinearPredictor.toFixed(1)} µA`;
+    
+    const coneSpread = ((resB.predictedInterval95.upper - resB.predictedInterval95.lower) / 2).toFixed(1);
+    document.getElementById("mod-b-cone").innerText = `± ${coneSpread} µA`;
+
+    const slopeStat = document.getElementById("mod-b-slope-status");
+    if (resB.exceedsSafetySlope) {
+      slopeStat.innerText = `EXCEEDED (${resA.earlySlope.toFixed(3)} > 0.150 µA/h)`;
+      slopeStat.className = "text-error font-bold";
+    } else {
+      slopeStat.innerText = `NOMINAL (${resA.earlySlope.toFixed(3)} ≤ 0.150 µA/h)`;
+      slopeStat.className = "text-secondary font-bold";
+    }
+
+    // XAI Card
+    document.getElementById("xai-action-code").innerText = dec.actionCode;
+    document.getElementById("xai-action-text").innerText = dec.actionText;
+    document.getElementById("xai-rationale-box").innerHTML = `
+      <div class="mb-1.5 font-bold text-primary">QA SCREENING RATIONALE:</div>
+      <p class="text-on-surface">${dec.qaRationale}</p>
+    `;
+  }
+
+  function drawChart(v0, v24, pred168, interval95) {
+    const canvas = document.getElementById("telemetryCanvas");
+    if (!canvas) return;
+    const ctx = canvas.getContext("2d");
+    const W = canvas.width;
+    const H = canvas.height;
+
+    ctx.clearRect(0, 0, W, H);
+
+    // Padding
+    const padL = 45, padR = 30, padT = 30, padB = 35;
+    const plotW = W - padL - padR;
+    const plotH = H - padT - padB;
+
+    // Y Range (0 to 65 uA)
+    const maxY = 65.0;
+    const getY = (val) => padT + plotH - ((val / maxY) * plotH);
+
+    // X Milestones: 0h -> 0%, 24h -> 20%, 96h -> 60%, 168h -> 100%
+    const getX = (hour) => {
+      if (hour <= 0) return padL;
+      if (hour <= 24) return padL + ((hour / 24) * (plotW * 0.22));
+      if (hour <= 96) return padL + (plotW * 0.22) + (((hour - 24) / 72) * (plotW * 0.40));
+      return padL + (plotW * 0.62) + (((hour - 96) / 72) * (plotW * 0.38));
+    };
+
+    // Draw Grid Lines
+    ctx.strokeStyle = "rgba(66, 71, 84, 0.3)";
+    ctx.lineWidth = 1;
+    [0, 15, 30, 45, 50, 60].forEach(yVal => {
+      const y = getY(yVal);
+      ctx.beginPath();
+      ctx.moveTo(padL, y);
+      ctx.lineTo(W - padR, y);
+      ctx.stroke();
+
+      ctx.fillStyle = "#8c909f";
+      ctx.font = "10px JetBrains Mono";
+      ctx.fillText(`${yVal}`, 15, y + 3);
+    });
+
+    // Milestone Verticals
+    [0, 24, 96, 168].forEach(h => {
+      const x = getX(h);
+      ctx.beginPath();
+      ctx.setLineDash([3, 3]);
+      ctx.moveTo(x, padT);
+      ctx.lineTo(x, H - padB);
+      ctx.stroke();
+      ctx.setLineDash([]);
+    });
+
+    // Datasheet Limit Line (50 uA) - Red Dashed
+    const y50 = getY(50.0);
+    ctx.strokeStyle = "rgba(255, 180, 171, 0.85)";
+    ctx.lineWidth = 1.5;
+    ctx.setLineDash([6, 4]);
+    ctx.beginPath();
+    ctx.moveTo(padL, y50);
+    ctx.lineTo(W - padR, y50);
+    ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle = "#ffb4ab";
+    ctx.fillText("Datasheet Limit (50 µA)", W - padR - 140, y50 - 6);
+
+    const x0 = getX(0);
+    const x24 = getX(24);
+    const x96 = getX(96);
+    const x168 = getX(168);
+
+    const y0 = getY(v0);
+    const y24 = getY(v24);
+    const pred96 = v24 + ((pred168 - v24) * 0.5);
+    const y96 = getY(pred96);
+    const y168 = getY(pred168);
+
+    // 95% Confidence Cone (Shaded polygon)
+    if (interval95) {
+      const yUpper168 = getY(interval95.upper);
+      const yLower168 = getY(interval95.lower);
+
+      ctx.fillStyle = "rgba(78, 222, 163, 0.12)";
+      ctx.beginPath();
+      ctx.moveTo(x24, y24);
+      ctx.lineTo(x168, yUpper168);
+      ctx.lineTo(x168, yLower168);
+      ctx.closePath();
+      ctx.fill();
+    }
+
+    // Observed Curve (0h to 24h) - Solid Cyan
+    ctx.strokeStyle = "#adc6ff";
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(x0, y0);
+    ctx.lineTo(x24, y24);
+    ctx.stroke();
+
+    // Module B Forecast Curve (24h to 168h) - Dotted Mint/Amber/Red
+    const isOver = pred168 > 50.0;
+    ctx.strokeStyle = isOver ? "#ffb4ab" : "#4edea3";
+    ctx.lineWidth = 2.5;
+    ctx.setLineDash([5, 5]);
+    ctx.beginPath();
+    ctx.moveTo(x24, y24);
+    ctx.lineTo(x96, y96);
+    ctx.lineTo(x168, y168);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    // Data Points Circles
+    const drawPoint = (x, y, color, label) => {
+      ctx.fillStyle = color;
+      ctx.beginPath();
+      ctx.arc(x, y, 5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = "#0b0e14";
+      ctx.lineWidth = 2;
+      ctx.stroke();
+
+      ctx.fillStyle = "#e1e2eb";
+      ctx.font = "bold 11px JetBrains Mono";
+      ctx.fillText(label, x - 12, y - 10);
+    };
+
+    drawPoint(x0, y0, "#adc6ff", `${v0.toFixed(1)}`);
+    drawPoint(x24, y24, "#adc6ff", `${v24.toFixed(1)}`);
+    drawPoint(x96, y96, isOver ? "#ffb95f" : "#4edea3", `${pred96.toFixed(1)}`);
+    drawPoint(x168, y168, isOver ? "#ffb4ab" : "#4edea3", `${pred168.toFixed(1)}`);
+  }
+
+  window.addEventListener("DOMContentLoaded", initDetails);
+</script>
+</body>
+</html>

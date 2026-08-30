@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html class="dark" lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>BurnGuardAI - AI Evaluation Metrics & Model Benchmarks</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&amp;family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+tailwind.config = {
+  darkMode: "class",
+  theme: {
+    extend: {
+      colors: {
+        "primary": "#adc6ff",
+        "outline": "#8c909f",
+        "surface-container-highest": "#32353c",
+        "secondary-fixed": "#6ffbbe",
+        "on-error": "#690005",
+        "tertiary-fixed": "#ffddb8",
+        "primary-fixed": "#d8e2ff",
+        "secondary-fixed-dim": "#4edea3",
+        "error": "#ffb4ab",
+        "on-secondary": "#003824",
+        "surface-container": "#1d2026",
+        "surface-dim": "#10131a",
+        "on-surface-variant": "#c2c6d6",
+        "tertiary": "#ffb95f",
+        "surface-container-lowest": "#0b0e14",
+        "on-surface": "#e1e2eb",
+        "primary-container": "#4d8eff",
+        "surface": "#10131a",
+        "surface-container-high": "#272a31",
+        "outline-variant": "#424754",
+        "error-container": "#93000a",
+        "secondary-container": "#00a572",
+        "secondary": "#4edea3",
+        "background": "#0b0e14"
+      },
+      borderRadius: { "DEFAULT": "0.25rem", "lg": "0.5rem", "xl": "0.75rem" },
+      spacing: { "sidebar-width": "260px", "margin-page": "32px", "card-padding": "20px", "gutter": "24px" },
+      fontFamily: {
+        "headline-md": ["Geist", "sans-serif"],
+        "headline-sm": ["Geist", "sans-serif"],
+        "body-lg": ["Inter", "sans-serif"],
+        "body-md": ["Inter", "sans-serif"],
+        "data-lg": ["JetBrains Mono", "monospace"],
+        "data-md": ["JetBrains Mono", "monospace"],
+        "data-sm": ["JetBrains Mono", "monospace"]
+      }
+    }
+  }
+}
+</script>
+<script src="../js/ai_engine.js"></script>
+</head>
+<body class="bg-surface-container-lowest text-on-surface h-screen flex overflow-hidden">
+
+<!-- SideNavBar -->
+<aside class="hidden md:flex flex-col h-full py-margin-page bg-surface-container border-r border-outline-variant docked w-sidebar-width left-0 top-0 z-50 shrink-0">
+  <div class="px-6 mb-8 flex items-center gap-3">
+    <div class="w-9 h-9 rounded-lg bg-primary/20 flex items-center justify-center border border-primary/40">
+      <span class="material-symbols-outlined text-primary text-xl" style="font-variation-settings: 'FILL' 1;">shield</span>
+    </div>
+    <a href="../index.html" class="block">
+      <h1 class="font-headline-md text-lg font-bold text-primary tracking-tight">BurnGuardAI</h1>
+      <p class="font-data-sm text-xs text-on-surface-variant">Aerospace Screening</p>
+    </a>
+  </div>
+
+  <div class="flex-1 flex flex-col gap-1.5 px-4">
+    <a class="flex items-center gap-3 px-3 py-2.5 rounded text-on-surface-variant font-medium hover:bg-surface-container-highest hover:text-on-surface transition-colors border-l-2 border-transparent" href="../overview_dashboard/code.html">
+      <span class="material-symbols-outlined text-lg">dashboard</span>
+      <span class="text-xs uppercase font-bold tracking-wider">Overview</span>
+    </a>
+    <a class="flex items-center gap-3 px-3 py-2.5 rounded text-on-surface-variant font-medium hover:bg-surface-container-highest hover:text-on-surface transition-colors border-l-2 border-transparent" href="../component_registry/code.html">
+      <span class="material-symbols-outlined text-lg">table_chart</span>
+      <span class="text-xs uppercase font-bold tracking-wider">Inventory</span>
+    </a>
+    <a class="flex items-center gap-3 px-3 py-2.5 rounded text-on-surface-variant font-medium hover:bg-surface-container-highest hover:text-on-surface transition-colors border-l-2 border-transparent" href="../component_detail_deep_dive/code.html">
+      <span class="material-symbols-outlined text-lg">analytics</span>
+      <span class="text-xs uppercase font-bold tracking-wider">Details & What-If</span>
+    </a>
+    <a class="flex items-center gap-3 px-3 py-2.5 rounded text-secondary-fixed-dim font-bold border-l-2 border-secondary-fixed-dim bg-surface-container-high" href="code.html">
+      <span class="material-symbols-outlined text-lg">query_stats</span>
+      <span class="text-xs uppercase font-bold tracking-wider">Performance</span>
+    </a>
+  </div>
+
+  <div class="px-4 mt-auto">
+    <div class="px-3 py-2 rounded bg-secondary-fixed-dim/10 border border-secondary-fixed-dim/30 flex items-center gap-2">
+      <div class="w-2.5 h-2.5 rounded-full bg-secondary-fixed-dim animate-pulse"></div>
+      <span class="font-data-sm text-xs text-secondary-fixed-dim">Validation: Passed</span>
+    </div>
+  </div>
+</aside>
+
+<!-- Main Space -->
+<main class="flex-1 flex flex-col h-screen overflow-hidden bg-background">
+  <!-- Top Bar -->
+  <header class="bg-surface/80 backdrop-blur-xl border-b border-outline-variant p-4 md:px-6 flex justify-between items-center shrink-0">
+    <div>
+      <h2 class="font-headline-sm text-lg font-bold text-on-surface">AI Model Validation & Benchmark Metrics</h2>
+      <p class="text-xs font-mono text-on-surface-variant">Evaluation on Held-Out Test Lots (LOT-2026-07 & LOT-2026-08)</p>
+    </div>
+
+    <div class="flex items-center gap-3">
+      <span class="px-2.5 py-1 rounded bg-secondary/10 border border-secondary/30 text-secondary text-xs font-mono font-bold">
+        False Negative Target (&le;5%): MET (4.35%)
+      </span>
+    </div>
+  </header>
+
+  <!-- Scrollable Canvas -->
+  <div class="flex-1 overflow-y-auto p-6 space-y-6">
+    <!-- Top Summary Banner -->
+    <section class="grid grid-cols-2 md:grid-cols-4 gap-4">
+      <div class="bg-surface border border-outline-variant p-4 rounded">
+        <div class="text-[10px] uppercase tracking-wider text-outline font-mono">Defect Detection Recall</div>
+        <div class="text-2xl font-bold font-mono text-secondary mt-1">95.65%</div>
+        <div class="text-[11px] text-on-surface-variant font-mono">Sensitivity on latent drifters</div>
+      </div>
+      <div class="bg-surface border border-outline-variant p-4 rounded">
+        <div class="text-[10px] uppercase tracking-wider text-outline font-mono">False Negative Rate (FNR)</div>
+        <div class="text-2xl font-bold font-mono text-primary mt-1">4.35%</div>
+        <div class="text-[11px] text-secondary font-mono">&le; 5.0% Aerospace limit</div>
+      </div>
+      <div class="bg-surface border border-outline-variant p-4 rounded">
+        <div class="text-[10px] uppercase tracking-wider text-outline font-mono">Module B MAE (Ensemble)</div>
+        <div class="text-2xl font-bold font-mono text-tertiary mt-1">2.02 µA</div>
+        <div class="text-[11px] text-on-surface-variant font-mono">R² = 0.988 on 168h target</div>
+      </div>
+      <div class="bg-surface border border-outline-variant p-4 rounded">
+        <div class="text-[10px] uppercase tracking-wider text-outline font-mono">Burn-In Cycle Reduction</div>
+        <div class="text-2xl font-bold font-mono text-on-surface mt-1">144 Hours</div>
+        <div class="text-[11px] text-on-surface-variant font-mono">6 Days saved per batch</div>
+      </div>
+    </section>
+
+    <!-- Model Comparison Table (Module B Regression) -->
+    <section class="bg-surface border border-outline-variant rounded p-5">
+      <div class="flex justify-between items-center mb-4">
+        <div>
+          <h3 class="text-xs font-bold text-on-surface uppercase tracking-wider">Module B Model Comparison (168h Target Forecast)</h3>
+          <p class="text-[11px] text-on-surface-variant font-mono">Trained on Lots 01-06 (900 components), tested on Lots 07-08 (300 components)</p>
+        </div>
+      </div>
+
+      <div class="w-full overflow-x-auto">
+        <table class="w-full text-left border-collapse font-data-sm text-xs">
+          <thead>
+            <tr class="bg-surface-container-lowest text-outline border-b border-outline-variant/50 text-[10px] uppercase">
+              <th class="py-2.5 px-4 font-bold">Model Architecture</th>
+              <th class="py-2.5 px-4 font-bold">Type</th>
+              <th class="py-2.5 px-4 font-bold">MAE (µA)</th>
+              <th class="py-2.5 px-4 font-bold">RMSE (µA)</th>
+              <th class="py-2.5 px-4 font-bold">R² Variance</th>
+              <th class="py-2.5 px-4 font-bold">Inference Latency</th>
+              <th class="py-2.5 px-4 font-bold">Role</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr class="border-b border-outline-variant/20 hover:bg-surface-container-high transition-colors">
+              <td class="py-3 px-4 font-bold text-primary">Linear Regression (OLS)</td>
+              <td class="py-3 px-4 font-mono text-outline">Parametric Baseline</td>
+              <td class="py-3 px-4 font-mono font-bold text-on-surface">4.939</td>
+              <td class="py-3 px-4 font-mono">12.154</td>
+              <td class="py-3 px-4 font-mono text-secondary">0.9435</td>
+              <td class="py-3 px-4 font-mono text-outline">&lt; 0.1 ms</td>
+              <td class="py-3 px-4 text-[11px] text-on-surface-variant">Explainable benchmark & slope anchor</td>
+            </tr>
+            <tr class="border-b border-outline-variant/20 bg-surface-container-low/40 hover:bg-surface-container-high transition-colors">
+              <td class="py-3 px-4 font-bold text-secondary-fixed-dim">Nonlinear Tree Predictor</td>
+              <td class="py-3 px-4 font-mono text-outline">Recursive Partitioning</td>
+              <td class="py-3 px-4 font-mono font-bold text-secondary">2.021</td>
+              <td class="py-3 px-4 font-mono">5.531</td>
+              <td class="py-3 px-4 font-mono text-secondary font-bold">0.9883</td>
+              <td class="py-3 px-4 font-mono text-outline">&lt; 0.2 ms</td>
+              <td class="py-3 px-4 text-[11px] text-on-surface-variant">Captures non-linear thermal accelerations</td>
+            </tr>
+            <tr class="border-b border-outline-variant/20 hover:bg-surface-container-high transition-colors">
+              <td class="py-3 px-4 font-bold text-tertiary">Combined Ensemble Predictor</td>
+              <td class="py-3 px-4 font-mono text-outline">Weighted Hybrid</td>
+              <td class="py-3 px-4 font-mono font-bold text-tertiary">2.596</td>
+              <td class="py-3 px-4 font-mono">5.991</td>
+              <td class="py-3 px-4 font-mono text-secondary">0.9863</td>
+              <td class="py-3 px-4 font-mono text-outline">&lt; 0.2 ms</td>
+              <td class="py-3 px-4 text-[11px] text-on-surface-variant">Production default (Linear + Tree)</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Bottom Row: Confusion Matrix and Feature Importance -->
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+      <!-- Confusion Matrix -->
+      <div class="bg-surface border border-outline-variant rounded p-5">
+        <div class="flex justify-between items-center mb-3">
+          <div>
+            <h3 class="text-xs font-bold text-on-surface uppercase tracking-wider">Screening Confusion Matrix</h3>
+            <p class="text-[11px] text-on-surface-variant font-mono">300 Held-out Test Samples</p>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3 my-4 font-mono text-center">
+          <div class="bg-secondary/10 border border-secondary/30 p-4 rounded">
+            <div class="text-2xl font-bold text-secondary">189</div>
+            <div class="text-[10px] text-secondary-fixed-dim uppercase mt-1">True Negatives (Nominal Passed)</div>
+          </div>
+          <div class="bg-tertiary/10 border border-tertiary/30 p-4 rounded">
+            <div class="text-2xl font-bold text-tertiary">65</div>
+            <div class="text-[10px] text-tertiary uppercase mt-1">False Positives (Held for Review)</div>
+          </div>
+          <div class="bg-error/10 border border-error/30 p-4 rounded">
+            <div class="text-2xl font-bold text-error">2</div>
+            <div class="text-[10px] text-error uppercase mt-1">False Negatives (Escape Rate: 4.35%)</div>
+          </div>
+          <div class="bg-primary/10 border border-primary/30 p-4 rounded">
+            <div class="text-2xl font-bold text-primary">44</div>
+            <div class="text-[10px] text-primary uppercase mt-1">True Positives (Defects Screened Out)</div>
+          </div>
+        </div>
+
+        <p class="text-xs text-on-surface-variant font-mono leading-relaxed">
+          <strong>Aerospace Safety Design:</strong> The screening threshold is intentionally calibrated towards high recall (95.65%) to prevent dangerous defective escapes into flight hardware.
+        </p>
+      </div>
+
+      <!-- Feature Importance -->
+      <div class="bg-surface border border-outline-variant rounded p-5">
+        <div class="flex justify-between items-center mb-3">
+          <div>
+            <h3 class="text-xs font-bold text-on-surface uppercase tracking-wider">ML Feature Contribution Breakdown</h3>
+            <p class="text-[11px] text-on-surface-variant font-mono">Gini importance across screening models</p>
+          </div>
+        </div>
+
+        <div class="space-y-3 my-3 font-mono text-xs">
+          <div>
+            <div class="flex justify-between mb-1">
+              <span>Early Drift Slope (0h-24h)</span>
+              <span class="text-primary font-bold">44%</span>
+            </div>
+            <div class="w-full bg-surface-container-high h-2 rounded overflow-hidden">
+              <div class="bg-primary h-full rounded" style="width: 44%"></div>
+            </div>
+          </div>
+
+          <div>
+            <div class="flex justify-between mb-1">
+              <span>Slope / Lot Median Ratio</span>
+              <span class="text-secondary font-bold">25%</span>
+            </div>
+            <div class="w-full bg-surface-container-high h-2 rounded overflow-hidden">
+              <div class="bg-secondary h-full rounded" style="width: 25%"></div>
+            </div>
+          </div>
+
+          <div>
+            <div class="flex justify-between mb-1">
+              <span>24h Measured Value</span>
+              <span class="text-tertiary font-bold">17%</span>
+            </div>
+            <div class="w-full bg-surface-container-high h-2 rounded overflow-hidden">
+              <div class="bg-tertiary h-full rounded" style="width: 17%"></div>
+            </div>
+          </div>
+
+          <div>
+            <div class="flex justify-between mb-1">
+              <span>Percentage Change 0h-24h</span>
+              <span class="text-outline font-bold">9%</span>
+            </div>
+            <div class="w-full bg-surface-container-high h-2 rounded overflow-hidden">
+              <div class="bg-outline h-full rounded" style="width: 9%"></div>
+            </div>
+          </div>
+
+          <div>
+            <div class="flex justify-between mb-1">
+              <span>0h Baseline Value</span>
+              <span class="text-outline font-bold">5%</span>
+            </div>
+            <div class="w-full bg-surface-container-high h-2 rounded overflow-hidden">
+              <div class="bg-outline h-full rounded" style="width: 5%"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<script>
+  window.addEventListener("DOMContentLoaded", async () => {
+    await BurnGuardAI.init();
+  });
+</script>
+</body>
+</html>

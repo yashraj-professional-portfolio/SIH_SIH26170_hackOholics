@@ -1,0 +1,31 @@
+{
+  "lr_weights": [
+    -0.9993884993609754,
+    -1.3242168984545324,
+    2.629371800886192,
+    0.16473279104328362,
+    3.953592793379599,
+    0.11058825343157878
+  ],
+  "evaluation_metrics": {
+    "linear_regression": {
+      "mae": 4.939,
+      "rmse": 12.154,
+      "r2": 0.9435,
+      "model_name": "Linear Regression (Baseline)"
+    },
+    "decision_tree": {
+      "mae": 2.021,
+      "rmse": 5.531,
+      "r2": 0.9883,
+      "model_name": "Nonlinear Tree Predictor"
+    },
+    "ensemble": {
+      "mae": 2.596,
+      "rmse": 5.991,
+      "r2": 0.9863,
+      "model_name": "Combined Ensemble Predictor"
+    }
+  },
+  "is_fitted": true
+}

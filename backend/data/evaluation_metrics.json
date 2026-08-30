@@ -1,0 +1,61 @@
+{
+  "summary": {
+    "total_tested": 1200,
+    "test_sample_size": 300,
+    "accuracy_pct": 77.67,
+    "recall_pct": 95.65,
+    "precision_pct": 40.37,
+    "false_negative_rate_pct": 4.35,
+    "escapes_prevented_pct": 95.65,
+    "testing_time_saved_hours": 144,
+    "testing_time_saved_days": 6
+  },
+  "confusion_matrix": {
+    "true_negatives": 189,
+    "false_positives": 65,
+    "false_negatives": 2,
+    "true_positives": 44
+  },
+  "module_b_benchmarks": {
+    "linear_regression": {
+      "mae": 4.939,
+      "rmse": 12.154,
+      "r2": 0.9435,
+      "model_name": "Linear Regression (Baseline)"
+    },
+    "decision_tree": {
+      "mae": 2.021,
+      "rmse": 5.531,
+      "r2": 0.9883,
+      "model_name": "Nonlinear Tree Predictor"
+    },
+    "ensemble": {
+      "mae": 2.596,
+      "rmse": 5.991,
+      "r2": 0.9863,
+      "model_name": "Combined Ensemble Predictor"
+    }
+  },
+  "feature_importance": [
+    {
+      "feature": "Early Drift Slope (0h-24h)",
+      "importance": 0.44
+    },
+    {
+      "feature": "Slope / Lot Median Ratio",
+      "importance": 0.25
+    },
+    {
+      "feature": "24h Measured Value",
+      "importance": 0.17
+    },
+    {
+      "feature": "Percentage Change 0h-24h",
+      "importance": 0.09
+    },
+    {
+      "feature": "0h Baseline Value",
+      "importance": 0.05
+    }
+  ]
+}

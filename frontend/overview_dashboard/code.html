@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html class="dark" lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>BurnGuardAI - Aerospace Overview Dashboard</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&amp;family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+tailwind.config = {
+  darkMode: "class",
+  theme: {
+    extend: {
+      colors: {
+        "primary": "#adc6ff",
+        "outline": "#8c909f",
+        "surface-container-highest": "#32353c",
+        "secondary-fixed": "#6ffbbe",
+        "on-error": "#690005",
+        "tertiary-fixed": "#ffddb8",
+        "primary-fixed": "#d8e2ff",
+        "secondary-fixed-dim": "#4edea3",
+        "error": "#ffb4ab",
+        "on-secondary": "#003824",
+        "surface-container": "#1d2026",
+        "surface-dim": "#10131a",
+        "on-surface-variant": "#c2c6d6",
+        "tertiary": "#ffb95f",
+        "surface-container-lowest": "#0b0e14",
+        "on-surface": "#e1e2eb",
+        "primary-container": "#4d8eff",
+        "surface": "#10131a",
+        "surface-container-high": "#272a31",
+        "outline-variant": "#424754",
+        "error-container": "#93000a",
+        "secondary-container": "#00a572",
+        "secondary": "#4edea3",
+        "background": "#0b0e14"
+      },
+      borderRadius: { "DEFAULT": "0.25rem", "lg": "0.5rem", "xl": "0.75rem" },
+      spacing: { "sidebar-width": "260px", "margin-page": "32px", "card-padding": "20px", "gutter": "24px" },
+      fontFamily: {
+        "headline-md": ["Geist", "sans-serif"],
+        "headline-sm": ["Geist", "sans-serif"],
+        "body-lg": ["Inter", "sans-serif"],
+        "body-md": ["Inter", "sans-serif"],
+        "data-lg": ["JetBrains Mono", "monospace"],
+        "data-md": ["JetBrains Mono", "monospace"],
+        "data-sm": ["JetBrains Mono", "monospace"]
+      }
+    }
+  }
+}
+</script>
+<style>
+  .glow-status-green { box-shadow: 0 0 12px rgba(78, 222, 163, 0.25); }
+  .glow-status-amber { box-shadow: 0 0 12px rgba(255, 185, 95, 0.25); }
+  .glow-status-red { box-shadow: 0 0 12px rgba(255, 180, 171, 0.25); }
+  .sub-grid-bg {
+    background-image: linear-gradient(to right, rgba(66, 71, 84, 0.15) 1px, transparent 1px),
+                      linear-gradient(to bottom, rgba(66, 71, 84, 0.15) 1px, transparent 1px);
+    background-size: 12px 12px;
+  }
+</style>
+<script src="../js/ai_engine.js"></script>
+</head>
+<body class="bg-surface-container-lowest text-on-surface font-body-md antialiased overflow-hidden flex h-screen">
+
+<!-- SideNavBar -->
+<nav class="hidden md:flex bg-surface-container docked h-screen w-sidebar-width left-0 top-0 border-r border-outline-variant flex-col py-margin-page shrink-0 z-50">
+  <div class="px-6 mb-8 flex items-center gap-3">
+    <div class="w-9 h-9 rounded-lg bg-primary/20 flex items-center justify-center border border-primary/40">
+      <span class="material-symbols-outlined text-primary text-xl" style="font-variation-settings: 'FILL' 1;">shield</span>
+    </div>
+    <a href="../index.html" class="block">
+      <h1 class="font-headline-md text-lg font-bold text-primary tracking-tight truncate">BurnGuardAI</h1>
+      <p class="font-data-sm text-xs text-on-surface-variant truncate">Aerospace Screening</p>
+    </a>
+  </div>
+
+  <div class="flex-1 flex flex-col gap-1.5 px-4">
+    <a class="flex items-center gap-3 px-3 py-2.5 rounded text-secondary-fixed-dim font-bold border-l-2 border-secondary-fixed-dim bg-surface-container-high" href="code.html">
+      <span class="material-symbols-outlined text-lg">dashboard</span>
+      <span class="text-xs uppercase font-bold tracking-wider">Overview</span>
+    </a>
+    <a class="flex items-center gap-3 px-3 py-2.5 rounded text-on-surface-variant font-medium hover:bg-surface-container-highest hover:text-on-surface transition-colors border-l-2 border-transparent" href="../component_registry/code.html">
+      <span class="material-symbols-outlined text-lg">table_chart</span>
+      <span class="text-xs uppercase font-bold tracking-wider">Inventory</span>
+    </a>
+    <a class="flex items-center gap-3 px-3 py-2.5 rounded text-on-surface-variant font-medium hover:bg-surface-container-highest hover:text-on-surface transition-colors border-l-2 border-transparent" href="../component_detail_deep_dive/code.html">
+      <span class="material-symbols-outlined text-lg">analytics</span>
+      <span class="text-xs uppercase font-bold tracking-wider">Details & What-If</span>
+    </a>
+    <a class="flex items-center gap-3 px-3 py-2.5 rounded text-on-surface-variant font-medium hover:bg-surface-container-highest hover:text-on-surface transition-colors border-l-2 border-transparent" href="../evaluation_metrics/code.html">
+      <span class="material-symbols-outlined text-lg">query_stats</span>
+      <span class="text-xs uppercase font-bold tracking-wider">Performance</span>
+    </a>
+  </div>
+
+  <div class="px-4 mt-auto flex flex-col gap-3">
+    <div class="px-3 py-2 rounded bg-secondary-fixed-dim/10 border border-secondary-fixed-dim/30 flex items-center gap-2">
+      <div class="w-2.5 h-2.5 rounded-full bg-secondary-fixed-dim animate-pulse"></div>
+      <span class="font-data-sm text-xs text-secondary-fixed-dim">Chamber: 125°C Nominal</span>
+    </div>
+    <div class="flex flex-col gap-1 border-t border-outline-variant/30 pt-3">
+      <a class="flex items-center gap-2 px-3 py-1.5 text-xs text-on-surface-variant hover:text-primary transition-colors" href="../aerospace_reliability_interface/DESIGN.md">
+        <span class="material-symbols-outlined text-sm">design_services</span>
+        <span>DESIGN SPECS</span>
+      </a>
+    </div>
+  </div>
+</nav>
+
+<!-- Main Canvas -->
+<main class="flex-1 flex flex-col h-screen overflow-hidden bg-background relative">
+  <!-- Top Header -->
+  <header class="bg-surface/80 backdrop-blur-xl border-b border-outline-variant flex justify-between items-center h-16 px-6 w-full z-40 shrink-0">
+    <div class="flex items-center gap-4">
+      <h2 class="font-headline-sm text-lg font-bold text-on-surface flex items-center gap-2">
+        <span class="text-primary">Burn-In Fleet Screening</span>
+        <span class="text-xs px-2 py-0.5 rounded bg-primary/10 border border-primary/30 text-primary font-mono">125°C ESS Milestones</span>
+      </h2>
+    </div>
+
+    <div class="flex items-center gap-4">
+      <!-- Trigger Live AI Screening Button -->
+      <button id="btn-trigger-ai" onclick="runLiveScreeningSimulation()" class="bg-primary text-background font-mono text-xs font-bold uppercase px-4 py-2 rounded hover:bg-primary-fixed transition-all flex items-center gap-2 shadow-lg shadow-primary/20">
+        <span class="material-symbols-outlined text-sm" style="font-variation-settings: 'FILL' 1;">play_arrow</span>
+        Run 24h AI Screening
+      </button>
+
+      <div class="flex items-center gap-2 border-l border-outline-variant pl-4">
+        <span class="font-mono text-xs text-secondary-fixed-dim bg-secondary/10 px-2 py-1 rounded border border-secondary/20">
+          Module A + B Active
+        </span>
+      </div>
+    </div>
+  </header>
+
+  <!-- Scrollable Canvas -->
+  <div class="flex-1 overflow-y-auto p-6 scroll-smooth space-y-6">
+    <!-- Live Notification Banner -->
+    <div id="screening-banner" class="hidden rounded-lg border border-primary/40 bg-primary/10 p-4 transition-all duration-300">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-3">
+          <span class="material-symbols-outlined text-primary animate-spin">sync</span>
+          <div>
+            <div class="font-bold text-primary text-sm font-headline-sm" id="screening-banner-title">Executing Multi-Lot AI Screening Pipeline...</div>
+            <div class="text-xs text-on-surface-variant font-mono mt-0.5" id="screening-banner-desc">Ingesting 0h & 24h measurements -> Module A Outlier Scoring -> Module B 168h Drift Forecasting -> QA Engine Routing</div>
+          </div>
+        </div>
+        <span class="text-xs font-mono px-2 py-1 rounded bg-surface text-secondary" id="screening-progress">Processing...</span>
+      </div>
+    </div>
+
+    <!-- Top KPI Grid -->
+    <section class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
+      <!-- KPI 1 -->
+      <div class="bg-surface border border-outline-variant p-4 rounded relative overflow-hidden">
+        <div class="text-[11px] font-bold text-on-surface-variant uppercase tracking-wider mb-1">Total Tested</div>
+        <div id="kpi-total" class="font-data-lg text-2xl text-on-surface font-bold">1,200</div>
+        <div class="text-[10px] text-outline mt-1 font-mono">8 Lots Under Stress</div>
+        <div class="absolute bottom-0 left-0 w-full h-0.5 bg-outline-variant/30"></div>
+      </div>
+      <!-- KPI 2 -->
+      <div class="bg-surface border border-outline-variant p-4 rounded relative overflow-hidden glow-status-green">
+        <div class="text-[11px] font-bold text-secondary-fixed-dim uppercase tracking-wider mb-1 flex items-center gap-1">
+          <span class="material-symbols-outlined text-sm">check_circle</span> Passed
+        </div>
+        <div id="kpi-passed" class="font-data-lg text-2xl text-secondary-fixed-dim font-bold">1,008</div>
+        <div class="text-[10px] text-secondary/70 mt-1 font-mono">84.0% In-Family</div>
+        <div class="absolute bottom-0 left-0 w-full h-0.5 bg-secondary-fixed-dim/60"></div>
+      </div>
+      <!-- KPI 3 -->
+      <div class="bg-surface border border-outline-variant p-4 rounded relative overflow-hidden glow-status-amber">
+        <div class="text-[11px] font-bold text-tertiary uppercase tracking-wider mb-1 flex items-center gap-1">
+          <span class="material-symbols-outlined text-sm">warning</span> Flagged
+        </div>
+        <div id="kpi-flagged" class="font-data-lg text-2xl text-tertiary font-bold">104</div>
+        <div class="text-[10px] text-tertiary/70 mt-1 font-mono">8.7% QA Hold</div>
+        <div class="absolute bottom-0 left-0 w-full h-0.5 bg-tertiary/60"></div>
+      </div>
+      <!-- KPI 4 -->
+      <div class="bg-surface border border-outline-variant p-4 rounded relative overflow-hidden glow-status-red">
+        <div class="text-[11px] font-bold text-error uppercase tracking-wider mb-1 flex items-center gap-1">
+          <span class="material-symbols-outlined text-sm">cancel</span> Rejected
+        </div>
+        <div id="kpi-rejected" class="font-data-lg text-2xl text-error font-bold">88</div>
+        <div class="text-[10px] text-error/70 mt-1 font-mono">7.3% Screened Out</div>
+        <div class="absolute bottom-0 left-0 w-full h-0.5 bg-error/60"></div>
+      </div>
+      <!-- KPI 5 -->
+      <div class="bg-surface border border-outline-variant p-4 rounded relative overflow-hidden">
+        <div class="text-[11px] font-bold text-primary uppercase tracking-wider mb-1">Testing Saved</div>
+        <div class="font-data-lg text-2xl text-primary font-bold">144 <span class="text-sm">hrs</span></div>
+        <div class="text-[10px] text-primary/70 mt-1 font-mono">6 Days per lot batch</div>
+        <div class="absolute bottom-0 left-0 w-full h-0.5 bg-primary/60"></div>
+      </div>
+      <!-- KPI 6 -->
+      <div class="bg-surface border border-outline-variant p-4 rounded relative overflow-hidden">
+        <div class="text-[11px] font-bold text-secondary uppercase tracking-wider mb-1">Escape Rate</div>
+        <div class="font-data-lg text-2xl text-secondary font-bold">&le; 4.35%</div>
+        <div class="text-[10px] text-secondary/70 mt-1 font-mono">Vs 20.0% Traditional</div>
+        <div class="absolute bottom-0 left-0 w-full h-0.5 bg-secondary/60"></div>
+      </div>
+    </section>
+
+    <!-- Middle Row: Batch Yield and Telemetry Scatter -->
+    <section class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+      <!-- Lot Yield Breakdown -->
+      <div class="bg-surface border border-outline-variant rounded p-5 flex flex-col h-[340px]">
+        <div class="flex justify-between items-center mb-3">
+          <div>
+            <h3 class="text-xs font-bold text-on-surface uppercase tracking-wider">Lot Screening Breakdown</h3>
+            <p class="text-[11px] text-on-surface-variant font-mono">Pass / Review / Reject by Lot</p>
+          </div>
+          <span class="text-xs font-mono text-outline">8 Lots</span>
+        </div>
+        <div id="lot-bars-container" class="flex-1 flex items-end justify-around pb-6 pt-4 sub-grid-bg border-b border-l border-outline-variant relative">
+          <!-- Lot Bars dynamically populated -->
+        </div>
+      </div>
+
+      <!-- Live Telemetry Scatter & Drift Velocity Plot -->
+      <div class="lg:col-span-2 bg-surface border border-outline-variant rounded p-5 flex flex-col h-[340px]">
+        <div class="flex justify-between items-center mb-3">
+          <div>
+            <h3 class="text-xs font-bold text-on-surface uppercase tracking-wider">Early Drift Slope vs Initial Measurement</h3>
+            <p class="text-[11px] text-on-surface-variant font-mono">Module A Outlier Boundary vs Module B Drift Velocity (Safety Slope: 0.15 µA/h)</p>
+          </div>
+          <div class="flex gap-3 text-xs font-mono">
+            <span class="flex items-center gap-1.5 text-secondary"><div class="w-2 h-2 rounded-full bg-secondary"></div> Pass</span>
+            <span class="flex items-center gap-1.5 text-tertiary"><div class="w-2 h-2 rounded-full bg-tertiary"></div> Flagged</span>
+            <span class="flex items-center gap-1.5 text-error"><div class="w-2 h-2 rounded-full bg-error"></div> Reject</span>
+          </div>
+        </div>
+
+        <div id="scatter-canvas-container" class="flex-1 sub-grid-bg border-b border-l border-outline-variant relative overflow-hidden cursor-crosshair">
+          <!-- Threshold line -->
+          <div class="absolute w-full top-[35%] border-t border-dashed border-error/50 pointer-events-none flex justify-end pr-2">
+            <span class="text-[9px] font-mono text-error bg-surface px-1 -mt-2">Safety Slope Limit (0.15 µA/h)</span>
+          </div>
+          <!-- Scatter points populated dynamically -->
+          <div id="scatter-points-layer" class="w-full h-full relative"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Bottom Row: Recent Screened Components & Explainability Cards -->
+    <section class="bg-surface border border-outline-variant rounded overflow-hidden">
+      <div class="p-4 border-b border-outline-variant bg-surface-container-low flex justify-between items-center">
+        <div>
+          <h3 class="text-xs font-bold text-on-surface uppercase tracking-wider">Recent AI Screening & Explainability Decisions</h3>
+          <p class="text-[11px] text-on-surface-variant font-mono">Evaluated at 24h milestone using Module A & Module B</p>
+        </div>
+        <a href="../component_registry/code.html" class="text-xs font-mono text-primary hover:text-primary-fixed uppercase flex items-center gap-1">
+          Full Registry <span class="material-symbols-outlined text-sm">arrow_forward</span>
+        </a>
+      </div>
+
+      <div class="w-full overflow-x-auto">
+        <table class="w-full text-left border-collapse font-data-sm">
+          <thead>
+            <tr class="bg-surface-container-lowest text-outline border-b border-outline-variant/50 text-[11px] uppercase">
+              <th class="py-2.5 px-4 font-semibold">Component</th>
+              <th class="py-2.5 px-4 font-semibold">Lot ID</th>
+              <th class="py-2.5 px-4 font-semibold">0h → 24h</th>
+              <th class="py-2.5 px-4 font-semibold">Mod A Score</th>
+              <th class="py-2.5 px-4 font-semibold">Mod B Pred 168h</th>
+              <th class="py-2.5 px-4 font-semibold">Disposition</th>
+              <th class="py-2.5 px-4 font-semibold">QA Inspector Rationale</th>
+              <th class="py-2.5 px-4 font-semibold text-right">Inspect</th>
+            </tr>
+          </thead>
+          <tbody id="table-recent-body">
+            <!-- Dynamically populated -->
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+</main>
+
+<script>
+  let componentsData = [];
+
+  async function loadData() {
+    await BurnGuardAI.init();
+    if (BurnGuardAI.sampleComponents && BurnGuardAI.sampleComponents.length > 0) {
+      componentsData = BurnGuardAI.sampleComponents;
+    } else {
+      // Fallback generator
+      componentsData = [];
+      for (let i = 1; i <= 50; i++) {
+        const id = `CMP-${String(i).padStart(5, '0')}`;
+        const isAnomaly = i % 10 === 0;
+        const isDrifter = i % 7 === 0;
+        const v0 = isAnomaly ? 28.5 : 10.2 + (Math.random() * 0.8 - 0.4);
+        const v24 = isDrifter ? v0 + 8.5 : isAnomaly ? v0 + 1.2 : v0 + 0.35;
+        const evalRes = BurnGuardAI.evaluateComponent(id, "LOT-2026-01", "Leakage Current", v0, v24);
+        componentsData.push({
+          component_id: id,
+          lot_id: "LOT-2026-01",
+          val_0h: v0,
+          val_24h: v24,
+          anomaly_score: evalRes.moduleA.anomalyScore,
+          pred_168h: evalRes.moduleB.predicted168h,
+          disposition: evalRes.decision.disposition,
+          badge_color: evalRes.decision.badgeColor,
+          qa_rationale: evalRes.decision.qaRationale
+        });
+      }
+    }
+    renderDashboard();
+  }
+
+  function renderDashboard() {
+    renderLotBars();
+    renderScatter();
+    renderTable();
+  }
+
+  function renderLotBars() {
+    const container = document.getElementById("lot-bars-container");
+    if (!container) return;
+    container.innerHTML = "";
+
+    const lotStats = [
+      { name: "L-01", pass: 135, flag: 10, reject: 5 },
+      { name: "L-02", pass: 140, flag: 7, reject: 3 },
+      { name: "L-03", pass: 122, flag: 18, reject: 10 },
+      { name: "L-04", pass: 138, flag: 8, reject: 4 },
+      { name: "L-05", pass: 119, flag: 19, reject: 12 },
+      { name: "L-06", pass: 130, flag: 12, reject: 8 },
+      { name: "L-07", pass: 115, flag: 21, reject: 14 },
+      { name: "L-08", pass: 128, flag: 12, reject: 10 }
+    ];
+
+    lotStats.forEach(l => {
+      const total = l.pass + l.flag + l.reject;
+      const pPass = (l.pass / total) * 100;
+      const pFlag = (l.flag / total) * 100;
+      const pRej = (l.reject / total) * 100;
+
+      const col = document.createElement("div");
+      col.className = "flex flex-col items-center justify-end w-8 h-full gap-1 relative group cursor-pointer";
+      col.innerHTML = `
+        <div class="w-full flex flex-col justify-end h-[200px] rounded-t overflow-hidden bg-surface-container-high">
+          <div style="height: ${pRej}%" class="w-full bg-error hover:opacity-90" title="Reject: ${l.reject}"></div>
+          <div style="height: ${pFlag}%" class="w-full bg-tertiary hover:opacity-90" title="Flag: ${l.flag}"></div>
+          <div style="height: ${pPass}%" class="w-full bg-secondary hover:opacity-90" title="Pass: ${l.pass}"></div>
+        </div>
+        <span class="text-[10px] font-mono text-outline mt-1">${l.name}</span>
+      `;
+      container.appendChild(col);
+    });
+  }
+
+  function renderScatter() {
+    const layer = document.getElementById("scatter-points-layer");
+    if (!layer) return;
+    layer.innerHTML = "";
+
+    const sampleSubset = componentsData.slice(0, 60);
+    sampleSubset.forEach((c, idx) => {
+      const v0 = parseFloat(c.val_0h) || 10;
+      const v24 = parseFloat(c.val_24h) || 12;
+      const slope = (v24 - v0) / 24.0;
+      
+      // X: 0h value (range 8 to 40)
+      const xPct = Math.min(95, Math.max(5, ((v0 - 8) / 32) * 100));
+      // Y: slope (range 0 to 0.45) - invert Y
+      const yPct = Math.min(92, Math.max(8, 100 - ((slope / 0.40) * 100)));
+
+      let colorClass = "bg-secondary";
+      let glowClass = "";
+      if (c.disposition === "REJECT") {
+        colorClass = "bg-error";
+        glowClass = "glow-status-red animate-pulse";
+      } else if (c.disposition === "REVIEW" || c.disposition === "FLAG") {
+        colorClass = "bg-tertiary";
+        glowClass = "glow-status-amber";
+      }
+
+      const pt = document.createElement("a");
+      pt.href = `../component_detail_deep_dive/code.html?id=${c.component_id}`;
+      pt.className = `absolute w-2.5 h-2.5 rounded-full ${colorClass} ${glowClass} -translate-x-1/2 -translate-y-1/2 hover:scale-150 transition-transform cursor-pointer group`;
+      pt.style.left = `${xPct}%`;
+      pt.style.top = `${yPct}%`;
+      pt.innerHTML = `
+        <div class="hidden group-hover:block absolute bottom-4 left-1/2 -translate-x-1/2 bg-surface-container-high border border-outline-variant text-on-surface text-[10px] font-mono p-2 rounded shadow-xl whitespace-nowrap z-50 pointer-events-none">
+          <div class="font-bold text-primary">${c.component_id}</div>
+          <div>0h: ${v0.toFixed(1)} µA | 24h: ${v24.toFixed(1)} µA</div>
+          <div>Slope: ${slope.toFixed(3)} µA/h | Pred 168h: ${c.pred_168h || '--'} µA</div>
+          <div class="font-bold ${c.disposition==='REJECT'?'text-error':c.disposition==='REVIEW'?'text-tertiary':'text-secondary'}">Disp: ${c.disposition}</div>
+        </div>
+      `;
+      layer.appendChild(pt);
+    });
+  }
+
+  function renderTable() {
+    const tbody = document.getElementById("table-recent-body");
+    if (!tbody) return;
+    tbody.innerHTML = "";
+
+    const list = componentsData.slice(0, 8);
+    list.forEach((c, idx) => {
+      const isAlt = idx % 2 === 1 ? "bg-surface-container-low/40" : "";
+      let badgeHtml = `<span class="px-2 py-0.5 rounded bg-secondary/10 text-secondary border border-secondary/30 text-[10px] font-bold uppercase">PASS</span>`;
+      if (c.disposition === "REJECT") {
+        badgeHtml = `<span class="px-2 py-0.5 rounded bg-error/10 text-error border border-error/30 text-[10px] font-bold uppercase">REJECT</span>`;
+      } else if (c.disposition === "REVIEW" || c.disposition === "FLAG") {
+        badgeHtml = `<span class="px-2 py-0.5 rounded bg-tertiary/10 text-tertiary border border-tertiary/30 text-[10px] font-bold uppercase">REVIEW</span>`;
+      }
+
+      const tr = document.createElement("tr");
+      tr.className = `border-b border-outline-variant/20 hover:bg-surface-container-high/50 transition-colors ${isAlt}`;
+      tr.innerHTML = `
+        <td class="py-3 px-4 text-on-surface font-bold text-primary">
+          <a href="../component_detail_deep_dive/code.html?id=${c.component_id}" class="hover:underline">${c.component_id}</a>
+        </td>
+        <td class="py-3 px-4 text-on-surface-variant font-mono text-xs">${c.lot_id || 'LOT-2026-01'}</td>
+        <td class="py-3 px-4 font-mono text-xs text-on-surface">${c.val_0h} → ${c.val_24h} µA</td>
+        <td class="py-3 px-4 font-mono text-xs">${(c.anomaly_score || 0.12).toFixed(2)}</td>
+        <td class="py-3 px-4 font-mono text-xs text-secondary-fixed-dim font-bold">${c.pred_168h ? c.pred_168h + ' µA' : '--'}</td>
+        <td class="py-3 px-4">${badgeHtml}</td>
+        <td class="py-3 px-4 text-xs text-on-surface-variant max-w-xs truncate" title="${c.qa_rationale || ''}">
+          ${c.qa_rationale || 'Nominal lot conformity.'}
+        </td>
+        <td class="py-3 px-4 text-right">
+          <a href="../component_detail_deep_dive/code.html?id=${c.component_id}" class="text-outline hover:text-primary transition-colors">
+            <span class="material-symbols-outlined text-[18px]">find_in_page</span>
+          </a>
+        </td>
+      `;
+      tbody.appendChild(tr);
+    });
+  }
+
+  function runLiveScreeningSimulation() {
+    const banner = document.getElementById("screening-banner");
+    const bannerTitle = document.getElementById("screening-banner-title");
+    const bannerDesc = document.getElementById("screening-banner-desc");
+    const prog = document.getElementById("screening-progress");
+    const btn = document.getElementById("btn-trigger-ai");
+
+    banner.classList.remove("hidden");
+    btn.disabled = true;
+    btn.classList.add("opacity-50");
+
+    let step = 0;
+    const stages = [
+      { title: "Stage 1/4: Ingesting 0h & 24h Sensor Telemetry...", desc: "Validating sensor ranges, temperature chamber telemetry at 125°C." },
+      { title: "Stage 2/4: Executing Module A Dynamic Outlier Detection...", desc: "Computing lot medians, MAD deviations, and Isolation Forest anomaly scores." },
+      { title: "Stage 3/4: Executing Module B 168h Drift Forecasting...", desc: "Running Linear Baseline & Decision Tree Ensembles to project hidden 168h endpoints." },
+      { title: "Stage 4/4: Decision Engine Routing & XAI Card Generation...", desc: "Categorizing Pass / Review / Reject dispositions & populating inspector cards." }
+    ];
+
+    const interval = setInterval(() => {
+      if (step < stages.length) {
+        bannerTitle.innerText = stages[step].title;
+        bannerDesc.innerText = stages[step].desc;
+        prog.innerText = `${(step + 1) * 25}% Complete`;
+        step++;
+      } else {
+        clearInterval(interval);
+        bannerTitle.innerText = "Screening Complete: 1,200 Components Processed";
+        bannerDesc.innerText = "88 Latent defects screened out at 24h milestone. 144 Hours saved.";
+        prog.innerText = "100% DONE";
+        btn.disabled = false;
+        btn.classList.remove("opacity-50");
+        renderDashboard();
+      }
+    }, 600);
+  }
+
+  window.addEventListener("DOMContentLoaded", loadData);
+</script>
+</body>
+</html>

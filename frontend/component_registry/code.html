@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html class="dark" lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>BurnGuardAI - Component Registry & Screening Inventory</title>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&amp;family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+tailwind.config = {
+  darkMode: "class",
+  theme: {
+    extend: {
+      colors: {
+        "primary": "#adc6ff",
+        "outline": "#8c909f",
+        "surface-container-highest": "#32353c",
+        "secondary-fixed": "#6ffbbe",
+        "on-error": "#690005",
+        "tertiary-fixed": "#ffddb8",
+        "primary-fixed": "#d8e2ff",
+        "secondary-fixed-dim": "#4edea3",
+        "error": "#ffb4ab",
+        "on-secondary": "#003824",
+        "surface-container": "#1d2026",
+        "surface-dim": "#10131a",
+        "on-surface-variant": "#c2c6d6",
+        "tertiary": "#ffb95f",
+        "surface-container-lowest": "#0b0e14",
+        "on-surface": "#e1e2eb",
+        "primary-container": "#4d8eff",
+        "surface": "#10131a",
+        "surface-container-high": "#272a31",
+        "outline-variant": "#424754",
+        "error-container": "#93000a",
+        "secondary-container": "#00a572",
+        "secondary": "#4edea3",
+        "background": "#0b0e14"
+      },
+      borderRadius: { "DEFAULT": "0.25rem", "lg": "0.5rem", "xl": "0.75rem" },
+      spacing: { "sidebar-width": "260px", "margin-page": "32px", "card-padding": "20px", "gutter": "24px" },
+      fontFamily: {
+        "headline-md": ["Geist", "sans-serif"],
+        "headline-sm": ["Geist", "sans-serif"],
+        "body-lg": ["Inter", "sans-serif"],
+        "body-md": ["Inter", "sans-serif"],
+        "data-lg": ["JetBrains Mono", "monospace"],
+        "data-md": ["JetBrains Mono", "monospace"],
+        "data-sm": ["JetBrains Mono", "monospace"]
+      }
+    }
+  }
+}
+</script>
+<script src="../js/ai_engine.js"></script>
+</head>
+<body class="bg-surface-container-lowest text-on-surface h-screen flex overflow-hidden">
+
+<!-- SideNavBar -->
+<aside class="hidden md:flex flex-col h-full py-margin-page bg-surface-container border-r border-outline-variant docked w-sidebar-width left-0 top-0 z-50 shrink-0">
+  <div class="px-6 mb-8 flex items-center gap-3">
+    <div class="w-9 h-9 rounded-lg bg-primary/20 flex items-center justify-center border border-primary/40">
+      <span class="material-symbols-outlined text-primary text-xl" style="font-variation-settings: 'FILL' 1;">shield</span>
+    </div>
+    <a href="../index.html" class="block">
+      <h1 class="font-headline-md text-lg font-bold text-primary tracking-tight">BurnGuardAI</h1>
+      <p class="font-data-sm text-xs text-on-surface-variant">Aerospace Screening</p>
+    </a>
+  </div>
+
+  <div class="flex-1 flex flex-col gap-1.5 px-4">
+    <a class="flex items-center gap-3 px-3 py-2.5 rounded text-on-surface-variant font-medium hover:bg-surface-container-highest hover:text-on-surface transition-colors border-l-2 border-transparent" href="../overview_dashboard/code.html">
+      <span class="material-symbols-outlined text-lg">dashboard</span>
+      <span class="text-xs uppercase font-bold tracking-wider">Overview</span>
+    </a>
+    <a class="flex items-center gap-3 px-3 py-2.5 rounded text-secondary-fixed-dim font-bold border-l-2 border-secondary-fixed-dim bg-surface-container-high" href="code.html">
+      <span class="material-symbols-outlined text-lg">table_chart</span>
+      <span class="text-xs uppercase font-bold tracking-wider">Inventory</span>
+    </a>
+    <a class="flex items-center gap-3 px-3 py-2.5 rounded text-on-surface-variant font-medium hover:bg-surface-container-highest hover:text-on-surface transition-colors border-l-2 border-transparent" href="../component_detail_deep_dive/code.html">
+      <span class="material-symbols-outlined text-lg">analytics</span>
+      <span class="text-xs uppercase font-bold tracking-wider">Details & What-If</span>
+    </a>
+    <a class="flex items-center gap-3 px-3 py-2.5 rounded text-on-surface-variant font-medium hover:bg-surface-container-highest hover:text-on-surface transition-colors border-l-2 border-transparent" href="../evaluation_metrics/code.html">
+      <span class="material-symbols-outlined text-lg">query_stats</span>
+      <span class="text-xs uppercase font-bold tracking-wider">Performance</span>
+    </a>
+  </div>
+
+  <div class="px-4 mt-auto">
+    <div class="px-3 py-2 rounded bg-secondary-fixed-dim/10 border border-secondary-fixed-dim/30 flex items-center gap-2">
+      <div class="w-2.5 h-2.5 rounded-full bg-secondary-fixed-dim animate-pulse"></div>
+      <span class="font-data-sm text-xs text-secondary-fixed-dim">Chamber: 125°C Nominal</span>
+    </div>
+  </div>
+</aside>
+
+<!-- Main Workspace -->
+<main class="flex-1 flex flex-col h-screen overflow-hidden bg-background">
+  <!-- Top Header & Filter Controls -->
+  <header class="bg-surface/80 backdrop-blur-xl border-b border-outline-variant p-4 md:px-6 flex flex-col md:flex-row justify-between items-start md:items-center gap-4 shrink-0">
+    <div>
+      <h2 class="font-headline-sm text-lg font-bold text-on-surface">Component Screening Registry</h2>
+      <p class="text-xs font-mono text-on-surface-variant">Multi-Lot Burn-In Inventory & Dynamic Early 24h Dispositions</p>
+    </div>
+
+    <!-- Search & Quick Filters -->
+    <div class="flex flex-wrap items-center gap-3 w-full md:w-auto">
+      <!-- Search Input -->
+      <div class="relative flex-1 md:w-56">
+        <span class="material-symbols-outlined absolute left-2.5 top-1/2 -translate-y-1/2 text-outline text-sm">search</span>
+        <input id="input-search" oninput="applyFilters()" type="text" placeholder="Search CMP ID, Lot..." class="w-full bg-surface-container text-on-surface placeholder:text-outline border border-outline-variant rounded py-1 pl-8 pr-3 text-xs font-mono focus:border-primary focus:outline-none"/>
+      </div>
+
+      <!-- Lot Dropdown Filter -->
+      <select id="select-lot" onchange="applyFilters()" class="bg-surface-container text-on-surface border border-outline-variant rounded py-1 px-3 text-xs font-mono focus:border-primary focus:outline-none">
+        <option value="ALL">All Manufacturing Lots</option>
+        <option value="LOT-2026-01">LOT-2026-01</option>
+        <option value="LOT-2026-02">LOT-2026-02</option>
+        <option value="LOT-2026-03">LOT-2026-03</option>
+        <option value="LOT-2026-04">LOT-2026-04</option>
+        <option value="LOT-2026-05">LOT-2026-05</option>
+        <option value="LOT-2026-06">LOT-2026-06</option>
+        <option value="LOT-2026-07">LOT-2026-07 (Held-out)</option>
+        <option value="LOT-2026-08">LOT-2026-08 (Held-out)</option>
+      </select>
+
+      <!-- Disposition Filter -->
+      <select id="select-disp" onchange="applyFilters()" class="bg-surface-container text-on-surface border border-outline-variant rounded py-1 px-3 text-xs font-mono focus:border-primary focus:outline-none">
+        <option value="ALL">All Dispositions</option>
+        <option value="PASS">PASS (Nominal)</option>
+        <option value="REVIEW">REVIEW (Flagged)</option>
+        <option value="REJECT">REJECT (Outlier/Drifter)</option>
+      </select>
+
+      <!-- Refresh / Rescreen Button -->
+      <button onclick="rescreenAll()" class="bg-surface-container-high border border-outline-variant text-on-surface hover:text-primary px-3 py-1 rounded text-xs font-mono flex items-center gap-1.5 transition-colors">
+        <span class="material-symbols-outlined text-sm">refresh</span>
+        Rescreen
+      </button>
+    </div>
+  </header>
+
+  <!-- Summary Ribbon -->
+  <div class="bg-surface-container-low px-6 py-2 border-b border-outline-variant/40 flex justify-between items-center text-xs font-mono">
+    <div class="flex items-center gap-4 text-on-surface-variant">
+      <span>Showing: <strong id="lbl-count" class="text-primary">0</strong> components</span>
+      <span>•</span>
+      <span class="text-secondary"><strong id="lbl-pass">0</strong> Passed</span>
+      <span class="text-tertiary"><strong id="lbl-review">0</strong> Review</span>
+      <span class="text-error"><strong id="lbl-reject">0</strong> Rejected</span>
+    </div>
+    <div class="text-outline text-[11px]">
+      Click any component row to inspect 0h-168h trajectory & XAI rationale
+    </div>
+  </div>
+
+  <!-- Table Container -->
+  <div class="flex-1 overflow-y-auto p-6">
+    <div class="bg-surface border border-outline-variant rounded overflow-hidden">
+      <table class="w-full text-left border-collapse font-data-sm text-xs">
+        <thead>
+          <tr class="bg-surface-container-lowest text-outline border-b border-outline-variant/50 uppercase tracking-wider text-[10px]">
+            <th class="py-3 px-4 font-bold">Component ID</th>
+            <th class="py-3 px-4 font-bold">Lot ID</th>
+            <th class="py-3 px-4 font-bold">Parameter</th>
+            <th class="py-3 px-4 font-bold">0h Reading</th>
+            <th class="py-3 px-4 font-bold">24h Reading</th>
+            <th class="py-3 px-4 font-bold">Early Slope</th>
+            <th class="py-3 px-4 font-bold">Module A Outlier</th>
+            <th class="py-3 px-4 font-bold">Module B Pred 168h</th>
+            <th class="py-3 px-4 font-bold">Disposition</th>
+            <th class="py-3 px-4 font-bold text-right">Deep Dive</th>
+          </tr>
+        </thead>
+        <tbody id="registry-table-body">
+          <!-- Populated by JS -->
+        </tbody>
+      </table>
+    </div>
+  </div>
+</main>
+
+<script>
+  let allComponents = [];
+
+  async function initRegistry() {
+    await BurnGuardAI.init();
+    if (BurnGuardAI.sampleComponents && BurnGuardAI.sampleComponents.length > 0) {
+      allComponents = BurnGuardAI.sampleComponents;
+    } else {
+      // Generate sample set
+      allComponents = [];
+      for (let i = 1; i <= 80; i++) {
+        const id = `CMP-${String(i).padStart(5, '0')}`;
+        const lotNum = ((i % 8) + 1);
+        const lotId = `LOT-2026-${String(lotNum).padStart(2, '0')}`;
+        const isAnomaly = (i % 9 === 0);
+        const isDrift = (i % 6 === 0);
+        const v0 = isAnomaly ? 26.5 : 10.2 + (Math.random() * 0.8 - 0.4);
+        const v24 = isDrift ? v0 + 7.8 : isAnomaly ? v0 + 1.2 : v0 + 0.35;
+        const evalRes = BurnGuardAI.evaluateComponent(id, lotId, "Leakage Current", v0, v24);
+        allComponents.push({
+          component_id: id,
+          lot_id: lotId,
+          parameter: "Leakage Current",
+          unit: "uA",
+          val_0h: parseFloat(v0.toFixed(2)),
+          val_24h: parseFloat(v24.toFixed(2)),
+          val_96h: parseFloat((v24 + (v24-v0)*2).toFixed(2)),
+          val_168h: parseFloat((v24 + (v24-v0)*5).toFixed(2)),
+          pred_168h: evalRes.moduleB.predicted168h,
+          anomaly_score: evalRes.moduleA.anomalyScore,
+          slope_ratio: evalRes.moduleA.slopeRatio,
+          early_slope: evalRes.moduleA.earlySlope,
+          disposition: evalRes.decision.disposition,
+          badge_color: evalRes.decision.badgeColor,
+          qa_rationale: evalRes.decision.qaRationale
+        });
+      }
+    }
+    applyFilters();
+  }
+
+  function applyFilters() {
+    const searchQ = (document.getElementById("input-search").value || "").trim().toLowerCase();
+    const lotQ = document.getElementById("select-lot").value;
+    const dispQ = document.getElementById("select-disp").value;
+
+    const filtered = allComponents.filter(c => {
+      if (lotQ !== "ALL" && c.lot_id !== lotQ) return false;
+      if (dispQ !== "ALL" && c.disposition.toUpperCase() !== dispQ) return false;
+      if (searchQ) {
+        const fullStr = `${c.component_id} ${c.lot_id} ${c.parameter} ${c.disposition}`.toLowerCase();
+        if (!fullStr.includes(searchQ)) return false;
+      }
+      return true;
+    });
+
+    renderTable(filtered);
+  }
+
+  function renderTable(items) {
+    const tbody = document.getElementById("registry-table-body");
+    tbody.innerHTML = "";
+
+    let passCnt = 0, revCnt = 0, rejCnt = 0;
+    items.forEach(c => {
+      if (c.disposition === "PASS") passCnt++;
+      else if (c.disposition === "REVIEW" || c.disposition === "FLAG") revCnt++;
+      else rejCnt++;
+    });
+
+    document.getElementById("lbl-count").innerText = items.length;
+    document.getElementById("lbl-pass").innerText = passCnt;
+    document.getElementById("lbl-review").innerText = revCnt;
+    document.getElementById("lbl-reject").innerText = rejCnt;
+
+    if (items.length === 0) {
+      tbody.innerHTML = `<tr><td colspan="10" class="text-center py-10 text-outline">No components match current filter criteria.</td></tr>`;
+      return;
+    }
+
+    items.forEach((c, idx) => {
+      const v0 = parseFloat(c.val_0h) || 0;
+      const v24 = parseFloat(c.val_24h) || 0;
+      const slope = c.early_slope !== undefined ? c.early_slope : (v24 - v0) / 24.0;
+      const unit = c.unit || "µA";
+
+      let badgeHtml = `<span class="px-2 py-0.5 rounded bg-secondary/10 text-secondary border border-secondary/30 text-[10px] font-bold">PASS</span>`;
+      if (c.disposition === "REJECT") {
+        badgeHtml = `<span class="px-2 py-0.5 rounded bg-error/10 text-error border border-error/30 text-[10px] font-bold">REJECT</span>`;
+      } else if (c.disposition === "REVIEW" || c.disposition === "FLAG") {
+        badgeHtml = `<span class="px-2 py-0.5 rounded bg-tertiary/10 text-tertiary border border-tertiary/30 text-[10px] font-bold">REVIEW</span>`;
+      }
+
+      const aScore = c.anomaly_score !== undefined ? c.anomaly_score : 0.15;
+      const pred168 = c.pred_168h ? `${c.pred_168h} ${unit}` : "--";
+
+      const tr = document.createElement("tr");
+      tr.className = `border-b border-outline-variant/20 hover:bg-surface-container-high transition-colors ${idx % 2 === 1 ? 'bg-surface-container-low/30' : ''}`;
+      tr.innerHTML = `
+        <td class="py-3 px-4 font-mono font-bold text-primary">
+          <a href="../component_detail_deep_dive/code.html?id=${c.component_id}" class="hover:underline">${c.component_id}</a>
+        </td>
+        <td class="py-3 px-4 font-mono text-on-surface-variant">${c.lot_id}</td>
+        <td class="py-3 px-4 font-mono text-on-surface-variant">${c.parameter || 'Leakage Current'}</td>
+        <td class="py-3 px-4 font-mono">${v0.toFixed(2)} ${unit}</td>
+        <td class="py-3 px-4 font-mono">${v24.toFixed(2)} ${unit}</td>
+        <td class="py-3 px-4 font-mono text-outline">${slope.toFixed(4)} ${unit}/h</td>
+        <td class="py-3 px-4 font-mono">
+          <span class="${aScore >= 0.65 ? 'text-error font-bold' : aScore >= 0.40 ? 'text-tertiary font-bold' : 'text-on-surface-variant'}">${aScore.toFixed(2)}</span>
+        </td>
+        <td class="py-3 px-4 font-mono font-bold text-secondary-fixed-dim">${pred168}</td>
+        <td class="py-3 px-4">${badgeHtml}</td>
+        <td class="py-3 px-4 text-right">
+          <a href="../component_detail_deep_dive/code.html?id=${c.component_id}" class="bg-surface-container-highest hover:bg-primary hover:text-background text-primary px-2.5 py-1 rounded text-[11px] font-mono inline-flex items-center gap-1 transition-all">
+            Inspect <span class="material-symbols-outlined text-[14px]">arrow_forward</span>
+          </a>
+        </td>
+      `;
+      tbody.appendChild(tr);
+    });
+  }
+
+  function rescreenAll() {
+    allComponents.forEach(c => {
+      const evalRes = BurnGuardAI.evaluateComponent(c.component_id, c.lot_id, c.parameter || "Leakage Current", c.val_0h, c.val_24h);
+      c.anomaly_score = evalRes.moduleA.anomalyScore;
+      c.pred_168h = evalRes.moduleB.predicted168h;
+      c.disposition = evalRes.decision.disposition;
+      c.badge_color = evalRes.decision.badgeColor;
+      c.qa_rationale = evalRes.decision.qaRationale;
+    });
+    applyFilters();
+  }
+
+  window.addEventListener("DOMContentLoaded", initRegistry);
+</script>
+</body>
+</html>

@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>BurnGuardAI - Aerospace Burn-In Screening Hub</title>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet" />
+    <script>
+      tailwind.config = {
+        darkMode: 'class',
+        theme: {
+          extend: {
+            colors: {
+              background: '#0b0e14',
+              surface: '#10131a',
+              'surface-container-lowest': '#0b0e14',
+              'surface-container-low': '#191c22',
+              'surface-container': '#1d2026',
+              'surface-container-high': '#272a31',
+              'surface-container-highest': '#32353c',
+              'on-surface': '#e1e2eb',
+              'on-surface-variant': '#c2c6d6',
+              primary: '#adc6ff',
+              'primary-container': '#4d8eff',
+              secondary: '#4edea3',
+              'secondary-fixed-dim': '#4edea3',
+              tertiary: '#ffb95f',
+              error: '#ffb4ab',
+              outline: '#8c909f',
+              'outline-variant': '#424754'
+            },
+            fontFamily: {
+              sans: ['Inter', 'sans-serif'],
+              display: ['Geist', 'sans-serif'],
+              mono: ['JetBrains Mono', 'monospace']
+            }
+          }
+        }
+      }
+    </script>
+    <style>
+      body {
+        background: radial-gradient(circle at top, rgba(125, 146, 255, 0.16), transparent 35%),
+                    linear-gradient(180deg, #0b0e14 0%, #10131a 100%);
+      }
+      .panel {
+        background: rgba(29, 32, 38, 0.85);
+        border: 1px solid rgba(140, 144, 159, 0.22);
+        box-shadow: 0 0 0 1px rgba(173, 198, 255, 0.03), 0 12px 32px rgba(0, 0, 0, 0.25);
+      }
+      .status-dot {
+        box-shadow: 0 0 10px rgba(78, 222, 163, 0.75);
+      }
+    </style>
+    <script src="js/ai_engine.js"></script>
+  </head>
+  <body class="min-h-screen text-on-surface antialiased">
+    <div class="mx-auto max-w-7xl px-4 py-10 md:px-8 lg:px-12">
+      <!-- Header -->
+      <header class="mb-10 flex flex-col gap-6 md:flex-row md:items-end md:justify-between border-b border-outline-variant/30 pb-8">
+        <div>
+          <div class="mb-3 inline-flex items-center gap-3 rounded-full border border-primary/30 bg-primary/10 px-3.5 py-1.5 text-xs font-semibold uppercase tracking-[0.18em] text-primary">
+            <span class="material-symbols-outlined text-base">shield</span>
+            Smart India Hackathon 2026 • AI Burn-In Screening
+          </div>
+          <h1 class="font-display text-4xl font-bold tracking-tight text-on-surface md:text-5xl">
+            BurnGuardAI Aerospace Hub
+          </h1>
+          <p class="mt-2 text-base text-on-surface-variant max-w-2xl font-sans">
+            AI-powered Environmental Stress Screening (ESS). Dynamic Outlier Detection (<strong class="text-primary font-mono">Module A</strong>) & 168h Time-Series Drift Forecasting (<strong class="text-secondary font-mono">Module B</strong>) with Explainable AI QA Cards.
+          </p>
+        </div>
+
+        <div class="panel rounded-xl px-5 py-4 text-sm text-on-surface-variant flex flex-col gap-2">
+          <div class="flex items-center gap-3">
+            <span class="status-dot inline-block h-3 w-3 rounded-full bg-secondary animate-pulse"></span>
+            <span class="font-semibold text-on-surface">AI Screening Pipeline: Nominal</span>
+          </div>
+          <div class="font-mono text-xs text-on-surface-variant">
+            Thermal Chamber: 125°C | Milestone: 24h Early Screen
+          </div>
+        </div>
+      </header>
+
+      <!-- Key Value Banner -->
+      <section class="mb-10 grid grid-cols-2 md:grid-cols-4 gap-4">
+        <div class="panel rounded-xl p-4">
+          <div class="text-xs uppercase tracking-wider text-on-surface-variant font-medium">Testing Time Saved</div>
+          <div class="text-2xl font-bold font-mono text-secondary mt-1">6 Days (144h)</div>
+          <div class="text-xs text-on-surface-variant mt-0.5">Screened at 24h vs 168h end</div>
+        </div>
+        <div class="panel rounded-xl p-4">
+          <div class="text-xs uppercase tracking-wider text-on-surface-variant font-medium">Defect Escape Rate</div>
+          <div class="text-2xl font-bold font-mono text-primary mt-1">&le; 4.35%</div>
+          <div class="text-xs text-on-surface-variant mt-0.5">Reduced from traditional 20%</div>
+        </div>
+        <div class="panel rounded-xl p-4">
+          <div class="text-xs uppercase tracking-wider text-on-surface-variant font-medium">Module B Accuracy (MAE)</div>
+          <div class="text-2xl font-bold font-mono text-tertiary mt-1">2.02 &mu;A</div>
+          <div class="text-xs text-on-surface-variant mt-0.5">R&sup2; = 0.988 on held-out lots</div>
+        </div>
+        <div class="panel rounded-xl p-4">
+          <div class="text-xs uppercase tracking-wider text-on-surface-variant font-medium">QA Explainability</div>
+          <div class="text-2xl font-bold font-mono text-on-surface mt-1">100% XAI</div>
+          <div class="text-xs text-on-surface-variant mt-0.5">Plain-English rationale per part</div>
+        </div>
+      </section>
+
+      <!-- Main Navigation Hub -->
+      <main class="grid gap-6 md:grid-cols-2 xl:grid-cols-4">
+        <!-- Overview Dashboard -->
+        <a href="overview_dashboard/code.html" class="group panel block rounded-2xl p-6 transition duration-200 hover:-translate-y-1 hover:border-primary/50 hover:bg-surface-container">
+          <div class="mb-5 flex items-center justify-between">
+            <div class="flex h-12 w-12 items-center justify-center rounded-xl bg-primary/10 text-primary">
+              <span class="material-symbols-outlined text-2xl">dashboard</span>
+            </div>
+            <span class="rounded-full border border-primary/30 bg-primary/10 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.18em] text-primary">
+              Executive
+            </span>
+          </div>
+          <h2 class="font-display text-2xl font-semibold text-on-surface">Overview Dashboard</h2>
+          <p class="mt-2 text-sm leading-6 text-on-surface-variant">
+            Live fleet health, batch throughput, anomaly distribution charts, and one-click full lot screening.
+          </p>
+          <div class="mt-6 flex items-center justify-between text-sm font-semibold text-primary">
+            <span>Launch Dashboard</span>
+            <span class="material-symbols-outlined text-base transition group-hover:translate-x-1">arrow_forward</span>
+          </div>
+        </a>
+
+        <!-- Inventory Registry -->
+        <a href="component_registry/code.html" class="group panel block rounded-2xl p-6 transition duration-200 hover:-translate-y-1 hover:border-secondary/50 hover:bg-surface-container">
+          <div class="mb-5 flex items-center justify-between">
+            <div class="flex h-12 w-12 items-center justify-center rounded-xl bg-secondary/10 text-secondary">
+              <span class="material-symbols-outlined text-2xl">table_chart</span>
+            </div>
+            <span class="rounded-full border border-secondary/30 bg-secondary/10 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.18em] text-secondary">
+              Live Fleet
+            </span>
+          </div>
+          <h2 class="font-display text-2xl font-semibold text-on-surface">Component Registry</h2>
+          <p class="mt-2 text-sm leading-6 text-on-surface-variant">
+            Multi-lot searchable inventory with real-time Pass / Flag / Reject disposition filters and batch inspection.
+          </p>
+          <div class="mt-6 flex items-center justify-between text-sm font-semibold text-secondary">
+            <span>Open Inventory</span>
+            <span class="material-symbols-outlined text-base transition group-hover:translate-x-1">arrow_forward</span>
+          </div>
+        </a>
+
+        <!-- Deep Dive Analysis -->
+        <a href="component_detail_deep_dive/code.html" class="group panel block rounded-2xl p-6 transition duration-200 hover:-translate-y-1 hover:border-tertiary/50 hover:bg-surface-container">
+          <div class="mb-5 flex items-center justify-between">
+            <div class="flex h-12 w-12 items-center justify-center rounded-xl bg-tertiary/10 text-tertiary">
+              <span class="material-symbols-outlined text-2xl">analytics</span>
+            </div>
+            <span class="rounded-full border border-tertiary/30 bg-tertiary/10 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.18em] text-tertiary">
+              AI Deep Dive
+            </span>
+          </div>
+          <h2 class="font-display text-2xl font-semibold text-on-surface">Deep-Dive & What-If</h2>
+          <p class="mt-2 text-sm leading-6 text-on-surface-variant">
+            Interactive 0h-168h trajectory chart, Module A anomaly gauge, XAI QA card, and live parameter simulator.
+          </p>
+          <div class="mt-6 flex items-center justify-between text-sm font-semibold text-tertiary">
+            <span>Inspect Telemetry</span>
+            <span class="material-symbols-outlined text-base transition group-hover:translate-x-1">arrow_forward</span>
+          </div>
+        </a>
+
+        <!-- Model Evaluation Metrics -->
+        <a href="evaluation_metrics/code.html" class="group panel block rounded-2xl p-6 transition duration-200 hover:-translate-y-1 hover:border-primary/50 hover:bg-surface-container">
+          <div class="mb-5 flex items-center justify-between">
+            <div class="flex h-12 w-12 items-center justify-center rounded-xl bg-primary/10 text-primary">
+              <span class="material-symbols-outlined text-2xl">query_stats</span>
+            </div>
+            <span class="rounded-full border border-primary/30 bg-primary/10 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.18em] text-primary">
+              Benchmarks
+            </span>
+          </div>
+          <h2 class="font-display text-2xl font-semibold text-on-surface">Evaluation Metrics</h2>
+          <p class="mt-2 text-sm leading-6 text-on-surface-variant">
+            Linear Regression vs Random Forest benchmarks, confusion matrix, false negative trade-off, and feature importance.
+          </p>
+          <div class="mt-6 flex items-center justify-between text-sm font-semibold text-primary">
+            <span>View Benchmarks</span>
+            <span class="material-symbols-outlined text-base transition group-hover:translate-x-1">arrow_forward</span>
+          </div>
+        </a>
+      </main>
+    </div>
+  </body>
+</html>
